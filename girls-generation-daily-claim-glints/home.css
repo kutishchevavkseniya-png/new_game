@@ -143,7 +143,7 @@ header {
   position:absolute;
   bottom:max(12.5%,env(safe-area-inset-bottom));left:5%;right:5%;
   display:grid;
-  grid-template-columns:repeat(4,1fr);
+  grid-template-columns:1fr 1fr 1.24fr 1fr 1.1fr;
   background:linear-gradient(165deg,#361e2e77,#281322bb 60%,#4a2a3a99);
   border:1px solid #ffdecb80;
   border-radius:8cqw;
@@ -361,13 +361,6 @@ header {top:max(2%,env(safe-area-inset-top));left:6.5%}
   aspect-ratio:1;
   filter:drop-shadow(0 1px 2px #090714aa) drop-shadow(0 0 3px #f4daff42);
 }
-.read-action .companion {
-  pointer-events:none;
-  position:absolute;
-  right:8%;
-  bottom:82%;
-  width:min(21cqw,11cqh);
-}
 .read-action .lily::before {pointer-events:none}
 .home-menu .available::after {background:var(--accent);box-shadow:0 0 7px var(--accent)}
 .story-picker {
@@ -391,7 +384,23 @@ header {top:max(2%,env(safe-area-inset-top));left:6.5%}
   background:color-mix(in srgb,var(--surface) 72%,transparent);
   border-color:var(--edge);border-radius:7cqw;
 }
-.home-menu button {font-size:clamp(11px,3cqw,15px)}
+.home-menu button {font-size:clamp(10px,2.85cqw,14px);min-width:0}
+.home-menu .activity-link {align-content:end;color:var(--accent)}
+.activity-link .companion {
+  width:min(19cqw,10cqh);
+  position:absolute;
+  bottom:calc(2.45cqw + 1.2em);
+  left:50%;
+  transform:translateX(-50%);
+  background-color:color-mix(in srgb,var(--accent) 15%,var(--surface));
+  border:1px solid var(--edge);
+  border-radius:50%;
+  box-shadow:inset 0 0 10px #ffefdc40,0 2px 6px #0005;
+}
+.home-menu .available::after {right:2cqw}
+.sheet .activities .gg-novel-card {background:color-mix(in srgb,var(--accent) 8%,transparent);border-color:var(--edge);color:var(--ink)}
+.sheet .activities .gg-novel-card small {margin:0}
+.sheet .activities small,.sheet .activities i {color:var(--accent)}
 .sheet-wrap {background:#05081166}
 .sheet {
   background:linear-gradient(165deg,color-mix(in srgb,var(--surface),white 9%),var(--surface) 55%);
