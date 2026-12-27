@@ -1,0 +1,288 @@
+body {
+  background: radial-gradient(ellipse at 50% 55%, #412534, #170f18 75%);
+  font-family: -apple-system, BlinkMacSystemFont, Arial, sans-serif;
+}
+#app {
+  position: relative;
+  margin: auto;
+  width: min(100%, 56dvh, 500px);
+  height: 100dvh;
+  isolation: isolate;
+  overflow: hidden;
+  container-type: size;
+  background: #31202d url(assets/palace.jpg) center / 100% 100% no-repeat;
+  color: #fff1ed;
+  box-shadow: 0 0 65px #0e061699;
+}
+#app::before {
+  content: "";
+  position: absolute;
+  inset: 0;
+  background:
+    linear-gradient(#1a0c19a6, transparent 13%, transparent 64%, #25101c77 82%, transparent 96%),
+    radial-gradient(ellipse 75% 34% at 20% 39%, #2d1725a6, transparent);
+  pointer-events: none;
+}
+@media (max-width: 560px) and (orientation: portrait) {
+  #app {width: 100%}
+}
+@media (min-width: 561px) {
+  #app {border-radius: 22px}
+}
+#app button {transition: filter .16s, scale .16s}
+#app button:active:not(:disabled) {scale:.97}
+@media (hover:hover) {
+  #app button:hover:not(:disabled) {filter:brightness(1.15)}
+}
+header {
+  position: absolute;
+  top: max(env(safe-area-inset-top), 2.8%);
+  left: 5%; right: 5%;
+  display: flex;
+  align-items: center;
+  gap: 2cqw;
+}
+.wordmark {
+  flex: 1;
+  font: italic 5.85cqw Georgia, serif;
+  letter-spacing: -.04em;
+  white-space: nowrap;
+  text-shadow: 0 2px 6px #281524;
+}
+.wordmark::after {content:"✦";font-size:.68em;margin-left:.23em;color:#ffddce}
+.balance {
+  position:relative;
+  display:flex;
+  align-items:center;
+  justify-content:center;
+  padding:0 2cqw 0 8.6cqw;
+  height: max(44px,10cqw);
+  min-width:17cqw;
+  border:0;
+  background:none;
+  font-size:3.3cqw;
+  font-weight:600;
+  font-variant-numeric:tabular-nums;
+}
+.balance::before {
+  position:absolute;
+  content:"";
+  z-index:-1;
+  height:7.3cqw;
+  inset-inline:2cqw 0;
+  border:1px solid #e8baafa8;
+  border-radius:20cqw;
+  background:linear-gradient(#543441,#2d1723 60%,#472734);
+  box-shadow:inset 0 1px 5px #fff0dc44;
+}
+.medal {
+  display:block;
+  width:var(--size);
+  aspect-ratio:1;
+  background:url(assets/medallions.png) var(--column,50%) var(--row,0%) / 300% 200% no-repeat;
+  filter:drop-shadow(0 2px 3px #210c1c88);
+}
+.balance .medal {position:absolute;left:-1.6cqw;top:50%;translate:0 -43%;--size:11.2cqw;--row:100%}
+.coconut {--column:0%;margin-left:-.6cqw;min-width:20cqw}
+.feature {
+  position:absolute;
+  left:9%;right:5%;top:22.6%;
+  text-shadow:0 2px 9px #28101dee;
+}
+.kicker {
+  display:flex;
+  align-items:center;
+  gap:2.4cqw;
+  color:#ffe2d9;
+  font:500 2.45cqw Arial,sans-serif;
+  letter-spacing:.2em;
+  text-transform:uppercase;
+}
+.kicker::after {
+  content:"";
+  height:1px;
+  width:11cqw;
+  background:linear-gradient(90deg,#ffdfce,transparent);
+}
+.feature h1 {
+  margin:2.8cqh 0 2cqh;
+  font:italic min(13.45cqw,7.25cqh)/.94 Georgia,serif;
+  letter-spacing:-.043em;
+  color:#fff1ec;
+}
+.feature p {
+  margin:0;
+  max-width:66cqw;
+  font-size:clamp(13px,3.55cqw,17px);
+  line-height:1.47;
+  text-wrap:balance;
+}
+.lily {
+  position:relative;
+  padding:0 0 0 5%;
+  width:100%;
+  height:14cqw;
+  background:none;
+  border:0;
+  text-shadow:0 1px 4px #280c1b;
+  font-size:clamp(14px,3.65cqw,18px);
+  font-weight:550;
+  isolation:isolate;
+}
+.lily::before {
+  position:absolute;
+  z-index:-1;
+  content:"";
+  inset:-49% 0 -49%;
+  background:url(assets/lily.png) center / 100% 100% no-repeat;
+  filter:drop-shadow(0 4px 8px #2c0f1f88);
+}
+.feature .lily {margin:3.8cqh 0 0 -1.5cqw;width:67cqw}
+.feature .lily::after {content:"→";font-weight:400;margin-left:2cqw}
+.home-menu {
+  position:absolute;
+  bottom:max(12%,env(safe-area-inset-bottom));left:3%;right:3%;
+  display:grid;
+  grid-template-columns:repeat(4,1fr);
+  background:linear-gradient(165deg,#361e2e77,#281322bb 60%,#4a2a3a99);
+  border:1px solid #ffdecb80;
+  border-radius:8cqw;
+  box-shadow:inset 0 1px 6px #ffdacf40,0 6px 20px #1c0c1a55;
+  backdrop-filter:blur(14px);
+}
+.home-menu button {
+  position:relative;
+  display:grid;
+  justify-items:center;
+  align-content:start;
+  background:none;
+  border:0;
+  border-radius:6cqw;
+  padding:2cqw 0 3.2cqw;
+  text-shadow:0 1px 5px #170914;
+  font-size:clamp(11px,3cqw,15px);
+}
+.home-menu .medal {--size:min(17cqw,9.3cqh);margin-bottom:.22cqw}
+.book {--column:0%;translate:-4% 0}
+.gear {--column:100%;translate:4% 0}
+.medal.portrait {background:url(assets/profile.png) center 5% / 122% auto no-repeat}
+.available::after {
+  content:"";
+  position:absolute;
+  top:3.7cqw;right:4.2cqw;
+  width:2.1cqw;aspect-ratio:1;
+  background:radial-gradient(circle at 30% 25%,#fff5ee,#ff789e 65%);
+  border:1px solid #ffdfc8;
+  border-radius:50%;
+  box-shadow:0 0 8px #f9959f;
+}
+.sheet-wrap {backdrop-filter:blur(5px)}
+.sheet-wrap:not(.open) {visibility:hidden}
+.sheet {
+  background:linear-gradient(160deg,#50303fef,#271722fa 68%,#38202efc);
+  border-color:#efc5bbba;
+  box-shadow:inset 0 2px 6px #ffddd733,0 -12px 40px #1a091aaa;
+}
+.sheet .sheet-close,.sheet .sheet-action,.sheet .gg-daily-claim:not(:disabled),.sheet .gg-daily-tabs button.active,.sheet .switch.on {
+  color:#fff1ec;
+  background:linear-gradient(170deg,#956370,#593344 55%,#7d495c);
+  border:1px solid #ffd8c6ba;
+  box-shadow:inset 0 1px 4px #fff1dc44,0 2px 5px #24111d88;
+}
+.sheet .sheet-close {
+  position:sticky;
+  top:0;
+  z-index:2;
+  margin:-5px -5px -39px auto;
+  padding:0;
+  width:44px;
+  height:44px;
+  border-radius:50%;
+  font:300 28px/1 Arial;
+  color:#ffe7e0;
+  background:radial-gradient(ellipse at 45% 0%,#8c6067,#3a1f2b 67%,#80505b);
+}
+.sheet .sheet-grab {display:none}
+.sheet .eyebrow {color:#ebc8bc}
+.sheet .gg-novel-list {gap:12px}
+.sheet .gg-novel-card {padding:12px;background:#270f1e4d;border-color:#ffcfc066}
+.sheet .gg-novel-card b {font-size:21px}
+.sheet .gg-novel-card small {font-size:13px;line-height:1.4}
+.sheet .gg-novel-cover {width:18cqw;height:24cqw;background:url(assets/palace.jpg) center / cover}
+.sheet .gg-novel-cover.next {background-image:url(assets/villa-sunset.webp)}
+.sheet .gg-novel-cover.last {background:#321623 url(assets/task-heart.webp) center / contain no-repeat}
+.sheet .gg-novel-card:disabled {opacity:.72;cursor:default}
+.sheet .reading {text-align:left;font:clamp(18px,4.6cqw,23px)/1.44 Georgia; color:#fff0eb}
+.sheet .reading p {
+  margin:1em auto;
+  font:inherit;
+  text-align:left;
+  white-space:pre-line;
+  max-width:none;
+}
+.reading .lily {display:block;width:68cqw;margin:5cqw auto}
+.reading progress {width:100%;height:4px;accent-color:#eabdc0}
+.reading .pages {display:flex;justify-content:space-between;font:14px Arial;align-items:center}
+.pages button {padding:12px 0;background:none;border:0}
+.pages button:disabled {opacity:.4}
+@media (max-aspect-ratio: 9/20) {
+  #app {background-size:cover;background-position:54% center}
+  .feature {top:24%}
+  .feature h1 {font-size:14.5cqw}
+}
+@media (min-aspect-ratio: 3/5) and (max-width:560px) {
+  .feature {top:21%}
+  .feature .lily {margin-top:2cqh}
+  .home-menu {bottom:10%}
+}
+
+
+.sheet .sheet-gem {--size:clamp(46px,14cqw,68px);margin:-8px auto 0}
+.sheet h2 {font:italic clamp(24px,6.6cqw,33px) Georgia;margin-bottom:14px}
+.sheet .coin,.sheet .drink,.sheet .spark {--row:100%}
+.sheet .coin {--column:0%}
+.sheet .spark {--column:100%}
+.gg-currency-card .medal {--size:54px}
+.gg-daily-task-reward .medal,.gg-daily-total .medal {
+  display:inline-block;
+  --size:24px;
+  vertical-align:middle;
+}
+.gg-week-day .medal {--size:min(8cqw,32px);margin:auto}
+.sheet [hidden] {display:none!important}
+.sheet .setting-row,.sheet .gg-currency-card small {font-size:14px}
+.sheet .gg-daily-claim {min-height:32px;font-size:12px}
+.sheet .gg-daily-task-info small {font-size:11px}
+.sheet .gg-daily-task-info b {font-size:14px}
+.sheet .gg-daily-tab,.sheet .gg-daily-tabs button {font:14px Arial;min-height:40px}
+.sheet .gg-daily-topline {font-size:10px}
+.sheet .gg-daily-back {min-height:42px}
+.sheet .gg-daily-note {margin:0}
+.sheet .gg-daily-tabs {gap:3px}
+.sheet .gg-daily-tabs button {padding:8px 2px}
+.sheet .gg-daily-claim:disabled {background:none;border-color:transparent;opacity:.8}
+.sheet .gg-daily-task.is-claimed {opacity:.85}
+.sheet .lily {font:500 clamp(15px,3.8cqw,18px) Arial}
+@media (max-height:590px) and (orientation:landscape) {
+  #app {width:min(100%,480px);overflow-y:auto}
+  #lobby {position:relative;min-height:660px}
+  .feature h1 {font-size:11cqw}
+  .home-menu .medal {--size:13cqw}
+  .home-menu {bottom:4%}
+  .sheet-wrap {position:fixed;max-width:480px;margin:auto}
+}
+
+.sheet:has(.gg-daily) {height:min(88dvh,760px)}
+.sheet .gg-daily-back {font:13px Arial;letter-spacing:.02em}
+.activities {display:grid;gap:12px}
+.activities .medal {--size:54px}
+.activities>div {display:flex;align-items:center;gap:12px;padding:8px 12px;border-bottom:1px solid #ffd1d532;font:italic 18px Georgia}
+.activities img {width:52px}
+.activities small {margin-left:auto;color:#f2c9c4;font:13px Arial}
+.sheet .gg-week-day {min-width:0}
+.sheet:focus {outline:0}
+@media (max-width:380px) {
+  .sheet {padding-inline:14px}
+  .sheet .gg-daily-task {column-gap:5px}
+  .sheet .gg-daily-task-info b {font-size:13px}
+}
