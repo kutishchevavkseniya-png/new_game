@@ -6,8 +6,9 @@
 <meta name="theme-color" content="#38243d">
 <meta name="apple-mobile-web-app-capable" content="yes">
 <meta name="apple-mobile-web-app-status-bar-style" content="black-translucent">
-<title>Girls Generation — от господина APK</title>
+<title>Girls Generation — Новеллы</title>
 <script src="https://telegram.org/js/telegram-web-app.js"></script>
+
 <style>
 :root{--pink:#ffe1eb;--rose:#eaa0ba;--deep:#38243d;--gold:#f3d4c3;--glass:rgba(77,42,70,.52);--safe-top:env(safe-area-inset-top,0px);--safe-bottom:env(safe-area-inset-bottom,0px)}
 *{box-sizing:border-box}html,body{margin:0;width:100%;height:100%;overflow:hidden;background:#24172c;color:#fff;font-family:Manrope,Arial,sans-serif}body{overscroll-behavior:none}button{font:inherit;color:inherit;cursor:pointer;-webkit-tap-highlight-color:transparent}button:focus-visible{outline:2px solid #ffe4ef;outline-offset:3px}
@@ -164,11 +165,11 @@ body.motion-off .water-shimmer{display:none!important}
 .gg-week-day small{font-size:clamp(8px,2.4vw,10px);min-height:12px}
 
 </style>
-<link rel="stylesheet" href="home.css?v=2">
+<link rel="stylesheet" href="home.css?v=genre-diary-1">
 </head>
 <body>
 <main id="app" aria-label="Girls Generation">
-  <div class="petals" aria-hidden="true"></div>
+  <div class="atmosphere" aria-hidden="true"><div class="petals"></div></div>
   <div id="lobby">
     <header>
       <span class="wordmark">Girls Generation</span>
@@ -183,8 +184,12 @@ body.motion-off .water-shimmer{display:none!important}
       <div id="readingStatus" class="kicker"></div>
       <h1>Лунная<br>гавань</h1>
       <p id="readingHint"></p>
-      <button class="lily" data-read></button>
     </section>
+    <div class="read-action">
+      <span class="companion" aria-hidden="true"></span>
+      <button class="lily" data-read></button>
+    </div>
+    <nav class="story-picker" aria-label="Листать новеллы"></nav>
     <nav class="home-menu" aria-label="Основная навигация">
       <button data-page="novels"><span class="medal book"></span>Новеллы</button>
       <button data-daily-open><span class="medal"></span>Задания</button>
@@ -307,7 +312,7 @@ body.motion-off .water-shimmer{display:none!important}
    extra.innerHTML=`
    <div class="gg-profile-head">${avatar}<div><strong class="gg-profile-name">${escapeHtml(full)}</strong><small>${u?.username?'@'+escapeHtml(u.username):'Твой игровой профиль'}</small><span class="gg-level">Уровень 1 · Новичок</span></div></div>
    <div class="gg-xp"><div><b>Опыт</b><span>0 / 1 000 XP</span></div><i><em></em></i></div>
-   <div class="gg-stat-grid"><div><b>${bookmark >= 0 ? 1 : 0}</b><small>Историй</small></div><div><b>0</b><small>Выборов</small></div><div><b>0</b><small>Достижений</small></div></div>
+   <div class="gg-stat-grid"><div><b>${stories.filter(item=>pageFor(item)>=0).length}</b><small>Историй</small></div><div><b>0</b><small>Выборов</small></div><div><b>0</b><small>Достижений</small></div></div>
    <h3 class="gg-section-title">Любимые истории <small>до 3</small></h3>
    <div class="gg-fav-grid">${[1,2,3].map(n=>`<button class="gg-fav" data-toast="Любимую историю можно будет выбрать после публикации"><span>＋</span>История ${n}</button>`).join('')}</div>
    <h3 class="gg-section-title">Шкала любви <small>до 5 фаворитов</small></h3>
@@ -322,73 +327,185 @@ body.motion-off .water-shimmer{display:none!important}
    if(tg?.ready)tg.ready();
  }
 
- // The local preview has one playable excerpt. Keep its bookmark separate from the wallet.
- const excerpt = [
+ const harborPages = [
    'На последнем пароме я была единственной пассажиркой. Когда показались огни гавани, капитан заглушил мотор. «Дальше пешком», — сказал он.',
    'До причала оставалось метров сто. Я посмотрела за борт. Прямо под водой, вровень с лунной дорожкой, блестели стеклянные ступени.',
    'На первой ступени лежало письмо. Я узнала свой почерк и дату. Завтра, без четверти полночь.',
    '«Когда он назовёт тебя по имени, не оборачивайся». Я дочитала последнюю строчку и услышала за спиной знакомый голос.',
    '— Мира?\n\nТри года я пыталась вспомнить, как звучал его голос. А теперь стояла по щиколотку в воде и боялась повернуться.'
  ];
- const bookmarkKey = 'gg-preview-harbor-page' + (tg?.initDataUnsafe?.user?.id ? '-' + tg.initDataUnsafe.user.id : '');
- const previewMode = ['localhost','127.0.0.1','[::1]'].includes(location.hostname) ? new URLSearchParams(location.search).get('resume') : null;
- function getBookmark(){
-   if(previewMode === '0'){
-     history.replaceState(null, '', location.pathname);
-     return -1;
+ const stories = [
+   {
+     id:'harbor', title:'Лунная\nгавань', genre:'Фэнтези',
+     hint:'На ступенях дворца вас ждёт письмо. Вы напишете его завтра.',
+     pages: harborPages
+   },
+   {
+     id: 'silence', title: 'Семь лет\nтишины', genre: 'Психологический хоррор',
+     hint: 'Утром я поняла, что скучала по подруге. Вечером мне прислали фото из архива клиники.',
+     choices: {
+       1:['Сказать, что я соскучилась','Ответить так, как мы репетировали'],
+       4:['Признаться, что мне страшно','Скрыть дрожь и выведать подробности']
+     },
+     pages: [
+       '— Что ты почувствовала, когда она вернулась?\n\nНа прошлых сеансах я бы сказала, что она подстриглась. Сегодня я знала ответ.\n\n— Радость. Я даже пропустила свой автобус, пока мы болтали.',
+       'После сеанса я открыла дневник. В графе «Что я чувствовала всю прошлую неделю?» наконец появилось слово. Скучала.\n\nПодруга прислала голосовое.\n\n— Слушай, а ты чего меня каждый день у колледжа встречаешь?',
+       () => routeScore()>0
+         ? '— Я по тебе скучала.\n\nНа том конце что-то грохнуло.\n\n— Господи, я от неожиданности уронила фен. Скажи ещё раз?\n\nЯ рассмеялась. И сказала.'
+         : '— Так нам же по пути.\n\nИнтонация вышла идеальная. Я трижды слушала свой ответ, пытаясь понять, куда за эти пять секунд делось всё, что я хотела ей сказать.',
+       'К вечеру весь город обсуждал убийство в новой клинике. Подруга скинула ссылку, но я так и не открыла её.\n\nПришло другое сообщение. Номер незнакомый. На экране — старое крыльцо. Следом загрузился ещё один снимок.',
+       'Мы на ступеньках. Семь лет назад. Я помнила этот снимок в папке у врача. Он говорил, что фото останется в архиве.\n\nТелефон зазвонил. Девочка, с которой мы делили палату, первым делом спросила:\n\n— У тебя тоже руки трясутся?',
+       () => routeScore()>0
+         ? '— Да. Мне страшно. Побудешь со мной на линии?\n\nОна осталась. Я записала второе слово за день. Буквы плясали, и я впервые не стала их обводить.'
+         : routeScore()<0
+         ? '— А что было на твоём снимке?\n\nЯ помнила, как легко разговорить её, если долго молчать. Пока она сбивчиво перечисляла имена, я выводила их в графе «Что я чувствую?».'
+         : 'Несколько секунд мы обе молчали.\n\n— Я помню, как ты тогда смотрела на него, — прошептала она.\n\nЯ подвинула к себе дневник. На этот раз мне понадобилась подсказка.',
+       'Телефон коротко завибрировал. Ещё одно сообщение с того же номера.\n\n«А теперь что ты чувствуешь?»'
+     ]
+   },
+   {
+     id:'summer', title:'До заката', genre:'Романтика',
+     hint:'Вы забронировали виллу на двоих. Ваш бывший, похоже, тоже.',
+     pages:[
+       'Я узнала его по тому, как он открывал дверь. Два оборота, пауза, потом толчок плечом. Эту дверь мы собирались починить ещё прошлым летом.',
+       '— Хозяин сказал, что вилла свободна.\n\n— Мне тоже, — ответила я.\n\nОн оглядел мой чемодан и две чашки на столе.',
+       '— Ты кого-то ждёшь?\n\nВторую чашку я достала по привычке. Признаваться в этом было совершенно невозможно.'
+     ]
    }
-   let saved;
-   try { saved = localStorage.getItem(bookmarkKey); } catch {}
-   const page = Number(saved);
-   if(saved != null && Number.isInteger(page) && page >= 0 && page < excerpt.length) return page;
-   return previewMode === '1' ? 2 : -1;
- }
- let bookmark = getBookmark();
+ ];
  const lobby = document.getElementById('lobby');
  const sheet = wrap.querySelector('.sheet');
+ const pager = document.querySelector('.story-picker');
+ const userSuffix = tg?.initDataUnsafe?.user?.id ? '-' + tg.initDataUnsafe.user.id : '';
+ const storageKey = key => (key === 'harbor' ? 'gg-preview-harbor-page' : 'gg-story-' + key) + userSuffix;
+ const saved = key => {
+   try { return localStorage.getItem(storageKey(key)); } catch { return null; }
+ };
+ function save(key, value){
+   try { localStorage.setItem(storageKey(key), String(value)); } catch {}
+ }
+ const progressKey = item => item.id==='silence' ? 'silence-diary-v1' : item.id;
+ const initial = new URLSearchParams(location.search).get('story');
+ const lastRead = saved('lastRead');
+ let story = stories.find(item=>item.id===initial)
+   || stories.find(item=>item.id===lastRead && pageFor(item)>=0)
+   || stories[0];
+ const decisions = {};
+ for(const page of [1,4]){
+   const choice = Number(saved('diary-choice-'+page));
+   if(Math.abs(choice)===1) decisions[page]=choice;
+ }
+ function routeScore(){return Object.values(decisions).reduce((a,b)=>a+b,0)}
+ function pageFor(item){
+   const value = saved(progressKey(item));
+   const page = Number(value);
+   return value !== null && Number.isInteger(page) && page >= 0 && page < item.pages.length ? page : -1;
+ }
+ let bookmark = pageFor(story);
+ pager.innerHTML = '<button aria-label="Предыдущая новелла" data-step="-1">‹</button>' +
+   stories.map(item=>`<button data-select="${item.id}" aria-label="${item.title.replace('\n',' ')}"></button>`).join('') +
+   '<button aria-label="Следующая новелла" data-step="1">›</button>';
  function refreshFeature(){
    const started = bookmark >= 0;
-   document.getElementById('readingStatus').textContent = started ? 'Вы читаете' : 'Первая серия';
+   app.dataset.story = story.id;
+   app.dataset.route = !started || !story.choices || !routeScore() ? 'neutral' : routeScore()>0 ? 'warm' : 'cold';
+   document.querySelector('.feature h1').textContent = story.title;
+   document.getElementById('readingStatus').textContent = story.genre;
    document.getElementById('readingHint').textContent = started
-     ? 'Серия 1  ·  Страница ' + (bookmark + 1) + ' из ' + excerpt.length
-     : 'На ступенях дворца вас ждёт письмо. Вы напишете его завтра.';
+     ? 'Серия 1  ·  Страница ' + (bookmark + 1) + ' из ' + story.pages.length : story.hint;
    lobby.querySelector('[data-read]').textContent = started ? 'Продолжить чтение' : 'Начать чтение';
+   for(const button of pager.querySelectorAll('[data-select]')){
+     button.setAttribute('aria-pressed',String(button.dataset.select===story.id));
+   }
  }
+ function selectStory(item){
+   story = item;
+   bookmark = pageFor(item);
+   if(initial) history.replaceState(null,'','?story='+item.id+location.hash);
+   closeSheet();
+   refreshFeature();
+ }
+ function stepStory(delta){
+   selectStory(stories[(stories.indexOf(story)+delta+stories.length)%stories.length]);
+ }
+ let touchStart = null;
+ lobby.addEventListener('touchstart', event=>{
+   touchStart = !lobby.inert && event.touches.length === 1 ? event.touches[0] : null;
+ }, {passive:true});
+ lobby.addEventListener('touchcancel', ()=>{ touchStart = null; });
+ lobby.addEventListener('touchend', event=>{
+   const start = touchStart;
+   touchStart = null;
+   if(!start || lobby.inert || event.touches.length) return;
+   const end = event.changedTouches[0];
+   if(!end || end.identifier !== start.identifier) return;
+   const dx = end.clientX - start.clientX;
+   const dy = end.clientY - start.clientY;
+   if(Math.abs(dx) < 44 || Math.abs(dx) < Math.abs(dy)*1.5) return;
+   // A swipe starting on a button must not trigger the tap as well.
+   if(event.cancelable) event.preventDefault();
+   stepStory(dx < 0 ? 1 : -1);
+ }, {passive:false});
+ document.addEventListener('keydown',event=>{
+   if(lobby.inert) return;
+   if(event.key==='ArrowRight') stepStory(1);
+   if(event.key==='ArrowLeft') stepStory(-1);
+ });
  refreshFeature();
 
  function renderNovels(){
-   extra.innerHTML = `
-     <div class="gg-novel-list">
-       <button class="gg-novel-card" data-read>
-         <span class="gg-novel-cover"></span>
-         <span><b>Лунная гавань</b><small>${bookmark < 0 ? 'Читать фрагмент' : 'Серия 1 · Страница ' + (bookmark+1)}</small></span><i>›</i>
-       </button>
-       <button class="gg-novel-card" disabled>
-         <span class="gg-novel-cover next"></span><span><b>История 2</b><small>Скоро</small></span>
-       </button>
-       <button class="gg-novel-card" disabled>
-         <span class="gg-novel-cover last"></span><span><b>История 3</b><small>Скоро</small></span>
-       </button>
-     </div>`;
+   extra.innerHTML = '<div class="covers">' + stories.map(item=>{
+     const position = pageFor(item);
+     return `<button data-select="${item.id}" class="cover" data-story="${item.id}">
+        <small>${item.genre}</small>
+        <b>${item.title}</b>
+        <span>${position<0?'Первая серия':'Серия 1 · Страница '+(position+1)}</span>
+       </button>`;
+   }).join('')+'</div>';
  }
  function readPage(page){
    bookmark = page;
-   try {localStorage.setItem(bookmarkKey,String(page))} catch {}
+   if(story.choices) for(const key of Object.keys(decisions)){
+     if(Number(key)>=page){delete decisions[key];save('diary-choice-'+key,0)}
+   }
+   save(progressKey(story),page);
+   save('lastRead',story.id);
    refreshFeature();
-   title.textContent = 'Лунная гавань';
+   title.textContent = story.title.replace('\n',' ');
    copy.textContent = 'Серия 1 · Фрагмент';
-   const last = page === excerpt.length - 1;
+   const last = page === story.pages.length - 1;
+   const options = story.choices?.[page];
+   if(story.choices){
+     const picks = Object.values(decisions);
+     copy.textContent = picks.length ? 'Исцеление · '+picks.filter(v=>v===1).length+'     /     Психопатия · '+picks.filter(v=>v===-1).length : 'Серия 1 · Дневник';
+   }
    extra.innerHTML = `
      <article class="reading">
        <p></p>
-       <progress value="${page+1}" max="${excerpt.length}"></progress>
+       <progress value="${page+1}" max="${story.pages.length}"></progress>
        <div class="pages">
          <button data-previous ${page === 0 ? 'disabled' : ''}>← Назад</button>
-         <span>${page+1} из ${excerpt.length}</span>
+         <span>${page+1} из ${story.pages.length}</span>
        </div>
        <button class="lily" ${last ? 'data-finish' : 'data-next'}>${last ? 'Завершить' : 'Дальше'}</button>
      </article>`;
-   extra.querySelector('p').textContent = excerpt[page];
+   const line = story.pages[page];
+   extra.querySelector('p').textContent = typeof line==='function' ? line() : line;
+   if(options){
+     const group = document.createElement('div');
+     group.className='responses';
+     options.forEach((text,i)=>{
+       const button=document.createElement('button');
+       button.textContent=text;
+       button.onclick=()=> {
+         decisions[page]=i===0?1:-1;
+         save('diary-choice-'+page,decisions[page]);
+         readPage(page+1);
+       };
+       group.append(button);
+     });
+     extra.querySelector('[data-next]').replaceWith(group);
+   }
    showSheet();
  }
  let lastControl;
@@ -399,7 +516,7 @@ body.motion-off .water-shimmer{display:none!important}
      'Кокосики':'coin', 'Коктейли':'drink','Профиль':'portrait',
      'Настройки':'gear','Игры и активности':'spark','Задания и награды':'gift'
    };
-   sheet.querySelector('.sheet-gem').className = 'sheet-gem medal ' + (emblem[title.textContent] || 'spark');
+   sheet.querySelector('.sheet-gem').className = 'sheet-gem medal ' + (extra.querySelector('.reading') ? 'book' : emblem[title.textContent] || 'spark');
    sheet.scrollTop = 0;
    wrap.classList.add('open');
    wrap.setAttribute('aria-hidden','false');
@@ -502,7 +619,7 @@ body.motion-off .water-shimmer{display:none!important}
   const weekly=weeklyRewards;
   extra.innerHTML=`
    <div class="gg-daily">
-    <div class="gg-daily-topline"><span>СЕРИЯ ВХОДОВ</span><span class="gg-daily-streak">✦ ${streak} ${streak===1?'день':streak>=2&&streak<=4?'дня':'дней'} подряд</span></div>
+    <div class="gg-daily-topline"><span class="companion" aria-hidden="true"></span><span>Серия входов</span><span class="gg-daily-streak">✦ ${streak} ${streak===1?'день':streak>=2&&streak<=4?'дня':'дней'} подряд</span></div>
     <div class="gg-daily-tabs"><button class="${activeTab==='daily'?'active':''}" type="button" data-daily-tab="daily">Ежедневные</button><button class="${activeTab==='weekly'?'active':''}" type="button" data-daily-tab="weekly">Еженедельные</button></div>
     <section class="gg-daily-panel" ${activeTab==='daily'?'':'hidden'}>
      <div class="gg-daily-section-head"><div><h3>Ежедневные задания</h3><p>Выполняй небольшие дела и собирай кокосики.</p></div><span class="gg-daily-total">55 <small class="medal coin" aria-label="кокосиков"></small></span></div>
@@ -656,12 +773,16 @@ body.motion-off .water-shimmer{display:none!important}
     extra.querySelector('.gg-weekly-panel').hidden = !weekly;
     return;
   }
+  const selected = e.target.closest('[data-select]');
+  if(selected) return selectStory(stories.find(item=>item.id===selected.dataset.select));
+  const step = e.target.closest('[data-step]');
+  if(step) return stepStory(Number(step.dataset.step));
   if(e.target.closest('[data-read]')) return readPage(Math.max(0,bookmark));
   if(e.target.closest('[data-previous]')) return readPage(bookmark-1);
   if(e.target.closest('[data-next]')) return readPage(bookmark+1);
   if(e.target.closest('[data-finish]')){
     bookmark = -1;
-    try {localStorage.removeItem(bookmarkKey)} catch {}
+    save(progressKey(story),-1);
     refreshFeature();
     closeSheet();
     toast('Фрагмент прочитан');
@@ -670,7 +791,7 @@ body.motion-off .water-shimmer{display:none!important}
   const promoOpen=e.target.closest('[data-promo-open]');
   if(promoOpen){
     title.textContent='Промокод';showSheet();
-    copy.textContent='Введи промокод, чтобы получить подарок.';
+    copy.innerHTML='<span class="mascot happy"></span>Введи промокод, чтобы получить подарок.';
     extra.innerHTML=`<div class="promo-entry" style="display:grid;gap:12px;padding-top:8px"><input id="promoCodeInput" type="text" autocomplete="off" placeholder="Введи промокод" aria-label="Промокод" style="width:100%;box-sizing:border-box;border:1px solid #f4cfde88;border-radius:14px;padding:13px 15px;background:#ffffff12;color:#fff;font:inherit;outline:none;text-transform:uppercase"><button type="button" class="sheet-action" data-promo-enter style="width:100%;cursor:pointer">ВВЕСТИ</button></div>`;
     return;
   }
@@ -679,6 +800,7 @@ body.motion-off .water-shimmer{display:none!important}
     const input=document.getElementById('promoCodeInput');
     const code=(input?.value||'').trim().toUpperCase();
     if(!code){toast('Сначала введи промокод.');input?.focus();return}
+    if(localGame) return toast('Проверка кода доступна в Telegram');
     promoEnter.disabled=true;promoEnter.textContent='ПРОВЕРЯЕМ…';
     (async()=>{
       try{
@@ -710,6 +832,7 @@ body.motion-off .water-shimmer{display:none!important}
  const layer=document.querySelector('#app .petals');
  for(let i=0;i<18;i++){
    const p=document.createElement('i');p.className='petal';
+   p.style.setProperty('--level',(12+Math.random()*70)+'%');
    p.style.left=(3+Math.random()*94)+'%';
    p.style.setProperty('--dur',(10+Math.random()*10)+'s');
    p.style.setProperty('--delay',(-Math.random()*18)+'s');
