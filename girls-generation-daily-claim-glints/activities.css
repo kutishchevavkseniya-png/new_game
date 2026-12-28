@@ -1,0 +1,146 @@
+/* События and their local card collection live inside the existing dialog. */
+.sheet:has(.event-hub) {
+  --surface:#26141f; --ink:#fff1e9; --edge:#e5aeaba3; --metal:none; --accent:#ffc8cc;
+  height:100%;max-height:100%;padding:max(10px,env(safe-area-inset-top)) 4.2cqw max(18px,env(safe-area-inset-bottom));
+  border:0;border-radius:0;color:var(--ink);
+  background:linear-gradient(180deg,#1d0c19ad,#200c18dd 45%,#160811cb),url(assets/palace.jpg) center/cover;
+  overscroll-behavior:contain;
+}
+.sheet:has(.event-hub) :is(.sheet-gem,#sheetText){display:none}
+.sheet:has(.event-hub) #sheetTitle {position:absolute;width:1px;height:1px;overflow:hidden;clip-path:inset(50%);margin:0}
+.sheet:has(.event-hub) .sheet-close {position:relative;margin:0 0 -44px auto;scale:.84}
+.event-hub {font:clamp(12px,3.2cqw,16px)/1.35 -apple-system,BlinkMacSystemFont,Arial,sans-serif}
+.hub-top,.hub-links,.amount,.bonus,.event-hub .rose-action,.bonus-ad,.next-ad {display:flex;align-items:center}
+.hub-top {height:44px;padding-right:48px;gap:3cqw;font-weight:600}
+.hub-top>span:first-child {margin-right:auto;font:italic 4.6cqw Georgia;letter-spacing:-.04em}
+.amount {gap:.6cqw;white-space:nowrap;font-variant-numeric:tabular-nums}
+.event-hub .amount .medal {--size:7.7cqw;translate:0 6%}
+.hub-top button,.news-link {background:none;border:0}
+.hub-top button {margin-right:auto;min-height:44px;padding:0 2cqw 0 0;font:italic 4.5cqw Georgia}
+.hub-title {display:flex;align-items:center;gap:3cqw;font:italic 8cqw Georgia;margin:1.9cqh auto 2.7cqh;color:#ffdfda}
+.hub-title::before,.hub-title::after {content:"";flex:1;height:1px;background:linear-gradient(90deg,transparent,#ffc2c4)}
+.hub-title::after {transform:scaleX(-1)}
+.activity-home {display:grid;gap:1.9cqh}
+.activity-home .deck-ad {min-height:27cqh}
+.activity-home .deck-ad strong {font-size:11cqw}
+.activity-home .section-tile {min-height:13cqh;display:flex;align-items:center;gap:4cqw;padding:2.4cqw 3.2cqw}
+.activity-home .section-tile img,.activity-home .section-tile .medal {width:18cqw;aspect-ratio:1;object-fit:contain;flex-shrink:0}
+.activity-home .section-tile::after {content:"›";left:auto;right:4%;bottom:50%;transform:translateY(50%);font:7cqw Georgia}
+.activity-home .section-tile strong {font-size:5.7cqw}
+.activity-home .section-tile small {display:block;margin-top:1.3cqw;font-size:3.2cqw;color:#e3bac6}
+.view-album {display:block;margin:1cqh auto 0;padding:12px}
+.event-hub .rose-action {
+  background:linear-gradient(#924662,#592139 55%,#7d344f);border:1px solid #eaa2ae;
+  box-shadow:inset 0 0 6px #fad6c768,0 2px 9px #0a030998;
+  color:#fff1e8;text-shadow:0 1px 3px #37101f;
+}
+.event-hub .rose-action {
+  width:fit-content;justify-content:center;gap:1cqw;
+  border-radius:24px;padding:0 3.8cqw;min-height:38px;font-weight:550;
+}
+.rose-action:disabled {background:#4a2d37;box-shadow:none;border-color:#bc8a89}
+.news-list {display:grid;gap:clamp(9px,1.55cqh,15px)}
+.event-tile,.hub-links a {
+  position:relative;isolation:isolate;overflow:hidden;
+  width:100%;text-align:left;border-radius:5cqw;
+  border:1px solid #eaabaa94;
+  background:linear-gradient(115deg,#492333f5,#25121ff5 65%,#441829f5);
+  box-shadow:inset 0 0 14px #eb759221,0 4px 9px #10030a55;
+  padding:4cqw 5cqw;color:var(--ink);
+}
+.event-tile::before,.hub-links a::before {
+  content:"";position:absolute;inset:4px;pointer-events:none;
+  border:1px solid #eab5a72e;border-radius:calc(5cqw - 4px);
+}
+.event-tile::after {
+  content:"✧";position:absolute;bottom:-.55em;left:50%;transform:translateX(-50%);
+  color:#f6c4bd;font:5cqw Georgia;text-shadow:0 -1px 6px #ff809f;
+}
+.event-tile strong,.draw-area strong,.card-detail strong {
+  display:block;font:italic 6.4cqw/1.05 Georgia,serif;
+  letter-spacing:-.03em;text-shadow:0 2px 5px #130412aa;
+}
+.event-hub .hub-kicker {display:block;text-transform:uppercase;letter-spacing:.15em;font-size:clamp(9px,2.4cqw,13px);color:var(--accent);font-weight:550}
+.deck-ad {
+  background:linear-gradient(90deg,#2b101eed,#3b132577 50%,#411b381f),url(assets/palace.jpg) 55% 22%/cover;
+  min-height:clamp(158px,25cqh,252px);padding-block:5cqw;
+}
+.deck-ad strong {font-size:8.2cqw;line-height:.98;margin:2.3cqw 0 3.4cqw}
+.deck-ad .rose-action {font-size:3.05cqw}
+.diary-ad {
+  background:linear-gradient(90deg,#100f18 1%,#14101de3 34%,transparent 86%),url(assets/diary.png) center 52%/cover;
+  min-height:clamp(102px,16cqh,164px);padding-block:4.5cqw;
+}
+.diary-ad strong {margin:2cqw 0 3cqw}
+.news-link {color:#ffd4d2;font-weight:500}
+.bonus-ad {gap:3cqw;padding:2.8cqw 4cqw}
+.bonus-ad>.medal {--size:16.5cqw;flex-shrink:0}
+.bonus-ad strong {margin:1cqw 0 0;font-size:5.8cqw;letter-spacing:.04em}
+.bonus-ad .rose-action {margin-left:auto;padding-inline:3.2cqw;min-height:42px}
+.bonus {gap:1cqw}
+.bonus .amount .medal {--size:6cqw}
+.next-ad {padding:2cqw 4.6cqw;gap:3.2cqw}
+.next-ad img {width:13cqw;aspect-ratio:1;object-fit:contain}
+.next-ad strong {font-size:5.1cqw;margin-top:.7cqw}
+.hub-links {gap:2.5cqw}
+.hub-links a {align-self:stretch;text-decoration:none;padding:3.6cqw 2cqw;text-align:center;border-radius:4cqw}
+.hub-links span {font:italic 3.65cqw Georgia}
+.hub-links small {display:block;color:#eac4c3;margin-top:1.3cqw;font-size:2.8cqw}
+
+.moon-card {
+  display:block;position:relative;width:100%;aspect-ratio:2/3;
+  background:#301929 url(assets/moon-deck.png) var(--cx) var(--cy)/300% 200% no-repeat;
+  border-radius:7% / 5%;border:1px solid #ecc59d;box-shadow:0 3px 14px #11041aac,inset 0 0 8px #f4ba9677;
+}
+.moon-card::before {content:"";position:absolute;inset:3%;border:1px solid #ffe4c69e;border-radius:6% / 4%}
+.moon-card::after {
+  content:"✦";position:absolute;bottom:0;left:50%;translate:-50% 0;
+  color:#ffdac5;font:3cqw Georgia;text-shadow:0 0 6px #490a36;
+}
+.moon-fan {display:block;position:relative;width:100%;aspect-ratio:1.12}
+.moon-fan .moon-card {position:absolute;width:48%;top:9%;left:26%;transform-origin:50% 95%}
+.moon-fan .moon-card:nth-child(1){transform:translate(-17%,4%) rotate(-19deg)}
+.moon-fan .moon-card:nth-child(2){transform:translate(17%,4%) rotate(19deg)}
+.moon-fan .moon-card:nth-child(3){transform:translateY(-3%)}
+.deck-ad .moon-fan {position:absolute;right:1%;width:48%;top:50%;transform:translateY(-50%)}
+.draw-area,.album-area,.card-detail {text-align:center;padding:.6cqh 0 1cqh}
+.draw-intro,.prize {display:flex;flex-direction:column;justify-content:center;align-items:center;min-height:47cqh;gap:1.2cqh}
+.draw-intro .moon-fan {width:min(78cqw,40cqh)}
+.draw-area strong,.card-detail strong {font-size:7.4cqw}
+.draw-area .rose-action,.album-area .rose-action {margin:2cqh auto 1.4cqh;min-height:50px;width:75%;font-size:4cqw}
+.draw-area small,.card-detail small {font-size:3.25cqw;color:#e5bdc6}
+.odds {margin:0 auto;border-top:1px solid #e4abbb55;width:94%;color:#e5bdc6}
+.odds summary {padding:14px;cursor:pointer}
+.odds div {display:flex;justify-content:space-between;margin-bottom:6px}
+.single-card {width:min(52cqw,22.5cqh);margin:1.8cqh auto;perspective:900px}
+.single-card .moon-card {box-shadow:0 0 25px #e492a56b,0 0 90px #cf779a38}
+.prize {position:relative}
+.prize.reveal .moon-card {animation:turn-card .82s cubic-bezier(.15,.64,.22,1) both}
+.prize.reveal .moon-card::before {background:linear-gradient(105deg,transparent 35%,#fff5ceaa 48%,transparent 60%) 180% 0/300% 100% no-repeat;animation:shine-card .7s ease .39s both}
+.prize.reveal strong,.prize.reveal>span {animation:name-card .35s ease .46s both}
+@keyframes turn-card {
+  0% {transform:translateY(12%) rotateY(-100deg) scale(.5);opacity:0}
+  68% {transform:translateY(-1%) rotateY(9deg) scale(1.05);opacity:1}
+  100% {transform:translateY(0) rotateY(0) scale(1)}
+}
+@keyframes shine-card {from{background-position:120% 0}to{background-position:-20% 0}}
+@keyframes name-card {from{opacity:0;transform:translateY(6px)}to{opacity:1;transform:none}}
+.moon-grid {display:grid;grid-template-columns:repeat(3,minmax(0,1fr));gap:2.5cqh 3cqw;margin:3cqh auto;width:min(100%,54cqh)}
+.moon-grid button {padding:0;border:none;background:none;display:flex;flex-direction:column;align-items:center;gap:8px;font:italic clamp(14px,3.8cqw,19px) Georgia}
+.card-sample {position:relative;width:100%}
+.card-sample:not(.owned) .moon-card {filter:saturate(.55);opacity:.69}
+.card-sample small {position:absolute;bottom:6%;left:50%;transform:translateX(-50%);font:3cqw Arial;background:#1f0a1dd9;padding:3px 8px;border-radius:14px}
+.card-detail .single-card {width:min(58cqw,26cqh);margin:2.6cqh auto}
+.card-detail .news-link {display:block;margin:1.5cqh auto;padding:10px}
+.sheet .card-detail p {margin:1.6cqh auto;font:4cqw/1.4 Georgia;max-width:76cqw}
+
+@media(max-height:680px){
+  .event-hub .hub-title {margin:1cqh auto 1.6cqh}
+  .event-hub .deck-ad {min-height:24cqh;padding-block:3.8cqw}
+  .hub-links a {padding-block:3cqw}
+  .section-tile {min-height:12cqh}
+}
+.hub-top {gap:1.75cqw}
+.hub-top>span:first-child {font-size:4.15cqw;white-space:nowrap}
+.demo-label {color:var(--accent);font-size:2.8cqw}
+.draw-area .demo-caption {display:block;margin-top:5px;font-size:3cqw}

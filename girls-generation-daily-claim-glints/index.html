@@ -80,7 +80,7 @@ body.motion-off .petals,
 body.motion-off #water,
 body.motion-off .water-canvas,
 body.motion-off .water-shimmer{display:none!important}
-.sheet{max-height:min(88dvh,760px)!important;overflow-y:auto!important;overscroll-behavior:contain}
+.sheet{max-height:min(88dvh,760px);overflow-y:auto!important;overscroll-behavior:contain}
 /* Favourite relationship meters */
 .gg-love-list{display:grid;gap:9px}
 .gg-love-card{display:flex;align-items:center;gap:10px;padding:10px 11px;border:1px solid #e8b6c766;border-radius:13px;background:linear-gradient(120deg,#ffffff10,#6e40571b);box-shadow:inset 0 0 12px #f5d6e20a}
@@ -163,15 +163,27 @@ body.motion-off .water-shimmer{display:none!important}
 .gg-week-day small{font-size:clamp(8px,2.4vw,10px);min-height:12px}
 
 </style>
-<link rel="stylesheet" href="home.css?v=motion-3">
+<link rel="stylesheet" href="home.css?v=gallery-2">
+<link rel="stylesheet" href="activities.css?v=3">
+<script src="activities.js?v=3"></script>
 </head>
 <body>
 <main id="app" aria-label="Girls Generation">
-  <div class="scenery" aria-hidden="true">
-    <i data-story="harbor"></i><i data-story="silence"></i><i data-story="summer"></i>
-  </div>
-  <div class="atmosphere" aria-hidden="true"><div class="petals"></div></div>
+  <template id="book-slide">
+    <article class="book-slide">
+      <div class="atmosphere" aria-hidden="true"><div class="petals"></div></div>
+      <section class="feature">
+        <div class="kicker"></div>
+        <h1></h1>
+        <p></p>
+      </section>
+      <div class="read-action">
+        <button class="lily" data-read></button>
+      </div>
+    </article>
+  </template>
   <div id="lobby">
+    <div class="book-track" aria-live="polite"></div>
     <header>
       <span class="wordmark">Girls Generation</span>
       <button class="balance coconut" data-currency="coconuts" aria-label="Кокосики">
@@ -181,14 +193,6 @@ body.motion-off .water-shimmer{display:none!important}
         <span class="medal"></span><span id="walletCocktails">…</span>
       </button>
     </header>
-    <section class="feature">
-      <div id="readingStatus" class="kicker"></div>
-      <h1>Лунная<br>гавань</h1>
-      <p id="readingHint"></p>
-    </section>
-    <div class="read-action">
-      <button class="lily" data-read></button>
-    </div>
     <nav class="story-picker" aria-label="Листать новеллы"></nav>
     <nav class="home-menu" aria-label="Основная навигация">
       <button data-page="novels"><span class="medal book"></span>Новеллы</button>
@@ -293,7 +297,7 @@ body.motion-off .water-shimmer{display:none!important}
      ggPlayer=null;ggAuthStatus='loading';ggAuthDiagnostic='Проверяем Telegram и загружаем баланс…';ggUpdateWalletDisplay();
      try{
        const result=await ggCallServer({});
-       rewardMarker(result.daily);ggPlayer=result.player;ggAuthStatus='authenticated';ggAuthDiagnostic='Кошелёк синхронизирован с сервером.';ggUpdateWalletDisplay();
+       ggDailyState=result.daily;rewardMarker(result.daily);ggPlayer=result.player;ggAuthStatus='authenticated';ggAuthDiagnostic='Кошелёк синхронизирован с сервером.';ggUpdateWalletDisplay();
        if(wrap.classList.contains('open')&&(title.textContent==='Кокосики'||title.textContent==='Коктейли'))renderCurrency(title.textContent==='Кокосики'?'coconuts':'cocktails');
        return true;
      }catch(error){
@@ -309,7 +313,7 @@ body.motion-off .water-shimmer{display:none!important}
  const content={
   settings:['Настройки','Настрой Girls Generation под себя. Изменения сохраняются на этом устройстве.'],
   novels:['Визуальные новеллы',''],
-  games:['Игры и активности',''],
+  games:['Активности',''],
   profile:['Профиль',''],
   notifications:['Уведомления','Пока уведомлений нет. Здесь будут новости проекта, новые главы и события.'],
   coconuts:['Кокосики','Основная валюта Girls Generation. Её можно будет получать за активности и использовать внутри платформы.'],
@@ -318,17 +322,18 @@ body.motion-off .water-shimmer{display:none!important}
  };
  function toast(msg){toastEl.textContent=msg;toastEl.classList.add('show');clearTimeout(toastTimer);toastTimer=setTimeout(()=>toastEl.classList.remove('show'),2300)}
  function openSheet(key){
+  if(key==='games')return activities.visit();
   const item=content[key]||content.lobby;
   title.textContent=item[0];copy.textContent=item[1];extra.innerHTML='';
   if(key==='settings')renderSettings();
   if(key==='profile')renderProfile();
   if(key==='novels')renderNovels();
-  if(key==='games')renderGames();
   if(key==='notifications')renderNotifications();
   if(key==='coconuts'||key==='cocktails')renderCurrency(key);
   showSheet();
 }
  function closeSheet(){
+   activities.cancel();
    if(!wrap.classList.contains('open'))return;
    lobby.inert=false;
    wrap.classList.remove('open');
@@ -438,57 +443,145 @@ body.motion-off .water-shimmer{display:none!important}
  pager.innerHTML = '<button aria-label="Предыдущая новелла" data-step="-1">‹</button>' +
    stories.map(item=>`<button data-select="${item.id}" aria-label="${item.title.replace('\n',' ')}"></button>`).join('') +
    '<button aria-label="Следующая новелла" data-step="1">›</button>';
- function refreshFeature(){
-   const started = bookmark >= 0;
-   const changed = app.dataset.story && app.dataset.story !== story.id;
-   app.dataset.story = story.id;
-   if(changed && prefs.animations){
-     document.querySelector('.feature').animate?.([
-       {opacity:.25,transform:'translateY(6px)'},{opacity:1,transform:'translateY(0)'}
-     ],{duration:240,easing:'ease-out'});
+ // One persistent slide per book. Only the track moves during a drag.
+ const track = lobby.querySelector('.book-track');
+ const template = document.getElementById('book-slide');
+ const slides = stories.map(item=>{
+   const slide=template.content.firstElementChild.cloneNode(true);
+   slide.dataset.story=item.id;
+   slide.querySelector('h1').textContent=item.title;
+   slide.querySelector('.kicker').textContent=item.genre;
+   const petals=slide.querySelector('.petals');
+   if(item.id!=='silence') for(let i=0;i<12;i++){
+     const p=document.createElement('i');
+     p.className='petal';
+     p.style.setProperty('--level',(12+Math.random()*70)+'%');
+     p.style.left=(3+Math.random()*94)+'%';
+     p.style.setProperty('--dur',(8+Math.random()*6)+'s');
+     p.style.setProperty('--delay',(-i*1.1)+'s');
+     p.style.setProperty('--drift',(Math.random()*90-45)+'px');
+     petals.appendChild(p);
    }
-   app.dataset.route = !started || !story.choices || !routeScore() ? 'neutral' : routeScore()>0 ? 'warm' : 'cold';
-   document.querySelector('.feature h1').textContent = story.title;
-   document.getElementById('readingStatus').textContent = story.genre;
-   document.getElementById('readingHint').textContent = started
-     ? 'Серия 1  ·  Страница ' + (bookmark + 1) + ' из ' + story.pages.length : story.hint;
-   lobby.querySelector('[data-read]').textContent = started ? 'Продолжить чтение' : 'Начать чтение';
+   track.append(slide);
+   return slide;
+ });
+ function slotFor(index){
+   const count=stories.length;
+   const distance=(index-stories.indexOf(story)+count)%count;
+   return distance>count/2 ? distance-count : distance;
+ }
+ function refreshFeature(){
+   app.dataset.story=story.id;
+   slides.forEach((slide,index)=>{
+     const item=stories[index], slot=slotFor(index);
+     const page=slot===0 ? bookmark : pageFor(item);
+     slide.style.left=(slot*100)+'%';
+     slide.inert=slot!==0;
+     slide.setAttribute('aria-hidden',String(slot!==0));
+     slide.dataset.route=page<0 || !item.choices || !routeScore() ? 'neutral' : routeScore()>0 ? 'warm' : 'cold';
+     if(slot===0) app.dataset.route=slide.dataset.route;
+     slide.querySelector('.feature p').textContent=page<0 ? item.hint :
+       'Серия 1  ·  Страница '+(page+1)+' из '+item.pages.length;
+     slide.querySelector('[data-read]').textContent=page<0 ? 'Начать чтение' : 'Продолжить чтение';
+   });
    for(const button of pager.querySelectorAll('[data-select]')){
      button.setAttribute('aria-pressed',String(button.dataset.select===story.id));
    }
  }
- function selectStory(item){
-   story = item;
-   bookmark = pageFor(item);
-   if(initial) history.replaceState(null,'','?story='+item.id+location.hash);
+
+ let drag=null, settling=null, suppressClick=false;
+ const translate = fraction=>'translate3d('+(fraction*100)+'%,0,0)';
+ function settle(from){
+   settling?.cancel();
+   settling=null;
+   track.style.transform='';
+   if(!prefs.animations || Math.abs(from)<.001 || !track.animate)return;
+   const animation=track.animate([{transform:translate(from)},{transform:translate(0)}],{
+     duration:Math.min(345,145+Math.abs(from)*200),
+     easing:'cubic-bezier(.2,.72,.24,1)'
+   });
+   settling=animation;
+   animation.onfinish=()=>{if(settling===animation)settling=null};
+ }
+ function selectStory(item,offset=0){
+   if(!item)return;
+   const delta=slotFor(stories.indexOf(item));
+   story=item;
+   bookmark=pageFor(item);
+   if(initial)history.replaceState(null,'','?story='+item.id+location.hash);
    closeSheet();
    refreshFeature();
+   // Recenter without a jump: the newly selected book starts exactly
+   // where it was when the finger lifted, then glides the remaining distance.
+   settle(delta+offset);
  }
- function stepStory(delta){
-   selectStory(stories[(stories.indexOf(story)+delta+stories.length)%stories.length]);
+ function stepStory(delta,offset=0){
+   selectStory(stories[(stories.indexOf(story)+delta+stories.length)%stories.length],offset);
  }
- let touchStart = null;
- lobby.addEventListener('touchstart', event=>{
-   touchStart = !lobby.inert && event.touches.length === 1 ? event.touches[0] : null;
- }, {passive:true});
- lobby.addEventListener('touchcancel', ()=>{ touchStart = null; });
- lobby.addEventListener('touchend', event=>{
-   const start = touchStart;
-   touchStart = null;
-   if(!start || lobby.inert || event.touches.length) return;
-   const end = event.changedTouches[0];
-   if(!end || end.identifier !== start.identifier) return;
-   const dx = end.clientX - start.clientX;
-   const dy = end.clientY - start.clientY;
-   if(Math.abs(dx) < 44 || Math.abs(dx) < Math.abs(dy)*1.5) return;
-   // A swipe starting on a button must not trigger the tap as well.
-   if(event.cancelable) event.preventDefault();
-   stepStory(dx < 0 ? 1 : -1);
- }, {passive:false});
+
+ function cancelDrag(){
+   if(drag?.locked)settle(drag.offset);
+   drag=null;
+ }
+ lobby.addEventListener('pointerdown',event=>{
+   if(!event.isPrimary){cancelDrag();return}
+   suppressClick=false;
+   if(event.button!==0 || lobby.inert || event.target.closest('header,nav'))return;
+   drag={id:event.pointerId,x:event.clientX,y:event.clientY,width:track.getBoundingClientRect().width,
+     lastX:event.clientX,lastTime:event.timeStamp,speed:0,locked:false,offset:0,origin:0};
+   event.target.setPointerCapture?.(event.pointerId);
+ });
+ function moveDrag(event){
+   const d=drag;
+   if(!d || event.pointerId!==d.id)return;
+   const dx=event.clientX-d.x,dy=event.clientY-d.y;
+   if(!d.locked){
+     if(Math.max(Math.abs(dx),Math.abs(dy))<7)return;
+     if(Math.abs(dx)<1.25*Math.abs(dy)){drag=null;return}
+     d.locked=true;
+     suppressClick=true;
+     if(settling){
+       const matrix=getComputedStyle(track).transform;
+       if(matrix!=='none')d.origin=new DOMMatrixReadOnly(matrix).m41/d.width;
+       settling.cancel();
+       settling=null;
+     }
+   }
+   const dt=event.timeStamp-d.lastTime;
+   if(dt>0 && (event.clientX!==d.lastX || dt>85)){
+     d.speed=(event.clientX-d.lastX)/dt;
+     d.lastTime=event.timeStamp;
+     d.lastX=event.clientX;
+   }
+   d.offset=Math.max(-1,Math.min(1,d.origin+dx/d.width));
+   track.style.transform=translate(d.offset);
+ }
+ lobby.addEventListener('pointermove',moveDrag);
+ lobby.addEventListener('pointerup',event=>{
+   if(!drag || event.pointerId!==drag.id)return;
+   moveDrag(event);
+   const d=drag;
+   drag=null;
+   if(!d?.locked)return;
+   const flick=Math.abs(event.clientX-d.x)>22 && Math.abs(d.speed)>.48 && d.offset*d.speed>0;
+   if(Math.abs(d.offset)>.24 || flick)stepStory(-Math.sign(d.offset),d.offset);
+   else settle(d.offset);
+ });
+ for(const type of ['pointercancel','lostpointercapture']){
+   lobby.addEventListener(type,event=>{if(drag?.id===event.pointerId)cancelDrag()});
+ }
+ window.addEventListener('blur',cancelDrag);
+ document.addEventListener('visibilitychange',()=>{if(document.hidden)cancelDrag()});
+ lobby.addEventListener('click',event=>{
+   if(!suppressClick || !event.detail)return;
+   event.preventDefault();
+   event.stopImmediatePropagation();
+   suppressClick=false;
+ },true);
  document.addEventListener('keydown',event=>{
-   if(lobby.inert) return;
-   if(event.key==='ArrowRight') stepStory(1);
-   if(event.key==='ArrowLeft') stepStory(-1);
+   if(lobby.inert || drag)return;
+   if(event.key==='ArrowRight')stepStory(1);
+   if(event.key==='ArrowLeft')stepStory(-1);
  });
  refreshFeature();
 
@@ -563,28 +656,28 @@ body.motion-off .water-shimmer{display:none!important}
    sheet.focus({preventScroll:true});
    lobby.inert = true;
  }
+ function dailyTasksForDisplay(state){
+   const tasks=state.tasks||[];
+   if(localGame)return tasks;
+   // Show device-only tasks in empty slots. Keep any genuine server tasks intact.
+   try {
+     const demo=localRewards().daily.tasks.filter(t=>t.key!=='login' && !tasks.some(server=>server.key===t.key));
+     return tasks.concat(demo.map(t=>({...t,demo:true})));
+   }catch{return tasks}
+ }
  function rewardMarker(state){
    if(!state) return;
-   const pending = (state.tasks||[]).some(task => task.completed && !task.claimed)
+   const pending = dailyTasksForDisplay(state).some(task => task.completed && !task.claimed)
      || !(state.weekly_claims||[]).some(day => Number(day.day) === Number(state.weekday));
    const gift = lobby.querySelector('[data-daily-open]');
    gift.classList.toggle('available',pending);
    gift.setAttribute('aria-label',pending ? 'Задания, есть награда' : 'Задания');
  }
- function renderGames(){
-   extra.innerHTML=`<div class="activities">
-    <button class="gg-novel-card" data-daily-open><span class="medal"></span><span><b>Задания и награды</b><small>За вход и активность</small></span><i>›</i></button>
-    <div><img src="assets/task-gacha.webp" alt="">Колесо удачи <small>Скоро</small></div>
-    <div><img src="assets/task-heart.webp" alt="">События <small>Скоро</small></div>
-    <div><img src="assets/task-cards.webp" alt="">Мини-игры <small>Скоро</small></div>
-   </div>`;
- }
-
  let ggDailyState=null;
  const ggDailyTasks=[
   {key:'login',title:'Войти в GIRLS GENERATION',reward:10,icon:'task-door.webp',desc:'Ежедневный вход в приложение'},
-  {key:'collection',title:'Открыть коллекцию карточек',reward:10,icon:'task-cards.webp',desc:'Когда коллекция будет открыта'},
-  {key:'gacha',title:'Сделать одну крутку в гаче',reward:15,icon:'task-gacha.webp',desc:'Сделай крутку в гаче'},
+  {key:'collection',title:'Открыть коллекцию карточек',reward:10,icon:'task-cards.webp',desc:'Посмотри карты «Лунной гавани»'},
+  {key:'gacha',title:'Получить карту в гаче',reward:15,icon:'task-gacha.webp',desc:'Первая крутка дня бесплатна'},
   {key:'heart',title:'Отправить другу сердечко',reward:20,icon:'task-heart.webp',desc:'Подарить сердечко другому игроку'}
  ];
  const weeklyRewards=[
@@ -597,12 +690,13 @@ body.motion-off .water-shimmer{display:none!important}
   {label:'ВС',currency:'🎟️',amount:2}
  ];
  const localGame=['localhost','127.0.0.1','[::1]'].includes(location.hostname) && !tg?.initData;
- function localRewards(taskKey){
+ // Demo-only. A single write commits the card, wallet and daily task together.
+ function localRewards(taskKey,action='view',deck=[]){
    const now=new Date();
    const today=Date.UTC(now.getFullYear(),now.getMonth(),now.getDate())/86400000;
    const weekday=now.getDay()||7;
    const monday=today-weekday+1;
-   const key='gg-local-rewards-v1';
+   const key=localGame?'gg-local-rewards-v1':'gg-card-demo-v1'+userSuffix;
    const saved=JSON.parse(localStorage.getItem(key)||'null') || {
      player:{...WALLET_DEFAULTS,free_spins:0}, weekly:[]
    };
@@ -611,24 +705,70 @@ body.motion-off .water-shimmer{display:none!important}
      saved.lastVisit=today;
      saved.weekly=saved.weekly.filter(date=>date>=monday);
    }
-   const weekly=taskKey==='weekly';
-   const reward=weeklyRewards[weekday-1];
-   const currency=weekly && weekday===7?'free_spins':weekly && weekday===6?'cocktails':'coconuts';
-   const amount=weekly?reward.amount:ggDailyTasks.find(task=>task.key==='login').reward;
-   if(taskKey){
-     if(!weekly && taskKey!=='login')throw new Error('Задание ещё не выполнено.');
-     if(weekly?saved.weekly.includes(today):saved.login===today)throw new Error('Сегодня ты уже забрала эту награду.');
-     if(weekly)saved.weekly.push(today);
-     else saved.login=today;
-     saved.player[currency]+=amount;
+   const player=saved.player;
+   const cards=saved.moonCards ??= {};
+   const price=10;
+   let draw=null;
+   if(action==='test'){
+     if(saved.testCode)throw new Error('Промокод уже использован');
+     player.coconuts+=50;
+     player.cocktails+=1;
+     saved.testCode=true;
    }
-   localStorage.setItem(key,JSON.stringify(saved));
-   return {player:saved.player,amount,currency,daily:{
-     weekday,streak:saved.streak,
-     weekly_claims:saved.weekly.map(date=>({day:date-monday+1})),
-     tasks:[{key:'login',completed:true,claimed:saved.login===today}]
-   }};
+   if(action==='collection')saved.albumOpened=today;
+   if(action==='spin'){
+     if(saved.freeDay!==today)saved.freeDay=today;
+     else if(player.free_spins>0)player.free_spins--;
+     else if(player.coconuts>=price)player.coconuts-=price;
+     else throw new Error('Недостаточно кокосиков');
+     let pick=Math.random()*100;
+     const index=deck.findIndex(([,weight])=>(pick-=weight)<0);
+     if(index<0)throw new Error('Не удалось выбрать карту');
+     cards[index]=(cards[index]||0)+1;
+     draw={index,copies:cards[index]};
+     saved.lastSpin=today;
+   }
+   const tasks=[
+     {key:'login',completed:true},
+     {key:'collection',completed:saved.albumOpened===today},
+     {key:'gacha',completed:saved.lastSpin===today}
+   ];
+   const weekly=taskKey==='weekly';
+   const currency=weekly && weekday===7?'free_spins':weekly && weekday===6?'cocktails':'coconuts';
+   let amount=0;
+   if(taskKey){
+     const task=tasks.find(t=>t.key===taskKey);
+     if(!weekly && !task?.completed)throw new Error('Задание ещё не выполнено.');
+     if(weekly?saved.weekly.includes(today):saved[taskKey]===today)throw new Error('Сегодня ты уже забрала эту награду.');
+     if(weekly)saved.weekly.push(today);
+     else saved[taskKey]=today;
+     amount=weekly?weeklyRewards[weekday-1].amount:ggDailyTasks.find(t=>t.key===taskKey).reward;
+     player[currency]+=amount;
+   }
+   if(localGame || taskKey || action!=='view')localStorage.setItem(key,JSON.stringify(saved));
+   return {player,amount,currency,draw,
+     hub:{player,cards,count:Object.keys(cards).length,price,redeemed:!!saved.testCode,
+       free:(saved.freeDay===today?0:1)+(player.free_spins||0)},
+     daily:{weekday,streak:saved.streak,
+       weekly_claims:saved.weekly.map(date=>({day:date-monday+1})),
+       tasks:tasks.map(t=>({...t,claimed:saved[t.key]===today}))
+     }};
  }
+ async function transact(action,deck){
+   const run=()=>localRewards(null,action,deck);
+   const result=await (navigator.locks?navigator.locks.request('gg-local-rewards',run):run());
+   // The demo wallet must never replace a Telegram account balance.
+   if(localGame){
+     ggPlayer=result.player;
+     ggDailyState=result.daily;
+     ggUpdateWalletDisplay();
+     rewardMarker(result.daily);
+   }else if(ggDailyState)rewardMarker(ggDailyState);
+   return result;
+ }
+ const activities=createActivities({title,copy,extra,open:showSheet,close:closeSheet,transact,
+   notify:toast,sound:ggPromoRewardSound,motion:()=>prefs.animations,
+   read:()=>{selectStory(stories.find(s=>s.id==='silence'));readPage(Math.max(0,bookmark))}});
  ggUpdateWalletDisplay();
  ggAuthenticate();
 
@@ -644,12 +784,12 @@ body.motion-off .water-shimmer{display:none!important}
   return new Set((ggDailyState?.weekly_claims||[]).map(x=>Number(x.day)));
  }
  function ggRenderDaily(){
-  const onlyWeekly = !(ggDailyState.tasks||[]).some(task => task.completed && !task.claimed)
+  const tasks=dailyTasksForDisplay(ggDailyState);
+  const onlyWeekly = !tasks.some(task => task.completed && !task.claimed)
      && !ggDailyClaimedSet().has(Number(ggDailyState.weekday));
    const activeTab = extra.querySelector('[data-daily-tab].active')?.dataset.dailyTab
      || (onlyWeekly ? 'weekly' : 'daily');
   const state=ggDailyState||{};
-  const tasks=state.tasks||[];
   const completed=tasks.filter(x=>x.completed).length;
   const claimed=tasks.filter(x=>x.claimed).length;
   const weeklyClaimed=ggDailyClaimedSet();
@@ -667,12 +807,13 @@ body.motion-off .water-shimmer{display:none!important}
        const st=tasks.find(x=>x.key===t.key)||{};
        const done=!!st.completed,got=!!st.claimed;
        const available=done&&!got;
-       const status=got?'Получено':done?'Забрать':t.key==='login'?'Проверяем вход':'Скоро';
+       const go=!done && (localGame || st.demo) && (t.key==='collection'?'album':t.key==='gacha'?'draw':'');
+       const status=go?'Перейти':got?'Получено':done?'Забрать':t.key==='login'?'Проверяем вход':'Скоро';
        return `<article class="gg-daily-task ${got?'is-claimed':''} ${done?'is-done':''}">
         <div class="gg-daily-task-art"><img src="assets/${t.icon}" alt=""></div>
-        <div class="gg-daily-task-info"><b>${t.title}</b><small>${got?'Награда уже на балансе':done?'Задание выполнено':t.desc}</small></div>
+        <div class="gg-daily-task-info"><b>${t.title}</b><small>${st.demo?'Демобаланс · ':''}${got?'Награда уже на балансе':done?'Задание выполнено':t.desc}</small></div>
         <div class="gg-daily-task-reward">+${t.reward}<span class="medal coin" aria-label="кокосиков"></span></div>
-        <button class="gg-daily-claim" type="button" data-daily-claim="${t.key}" ${available?'':'disabled'}>${status}</button>
+        <button class="gg-daily-claim" type="button" ${go?'data-goto-hub="'+go+'"':'data-daily-claim="'+t.key+'"'} ${available||go?'':'disabled'}>${status}</button>
        </article>`;
       }).join('')}
      </div>
@@ -715,6 +856,15 @@ body.motion-off .water-shimmer{display:none!important}
   }
   if(button)button.disabled=true;
   try{
+   if(!localGame && dailyTasksForDisplay(ggDailyState).some(t=>t.key===taskKey && t.demo)){
+     const run=()=>localRewards(taskKey);
+     const demo=await (navigator.locks?navigator.locks.request('gg-local-rewards',run):run());
+     rewardMarker(ggDailyState);
+     if(extra.contains(button))ggRenderDaily();
+     toast('Демобаланс гачи +'+demo.amount);
+     ggPromoRewardSound();
+     return;
+   }
    const result=await ggCallServer({action:'daily_claim',taskKey});
    if(result.player){ggPlayer=result.player;ggAuthStatus='authenticated';ggUpdateWalletDisplay()}
    if(localGame)ggDailyState=result.daily;
@@ -794,6 +944,8 @@ body.motion-off .water-shimmer{display:none!important}
  },true);
 
  document.addEventListener('click',e=>{
+  const shortcut=e.target.closest('[data-goto-hub]');
+  if(shortcut)return activities.visit(shortcut.dataset.gotoHub,shortcut.dataset.gotoHub==='album'?'collection':'view');
   const dailyOpen=e.target.closest('[data-daily-open]');
   if(dailyOpen){openDailyTasks();return}
   const dailyBack=e.target.closest('[data-daily-back]');
@@ -839,7 +991,10 @@ body.motion-off .water-shimmer{display:none!important}
     const input=document.getElementById('promoCodeInput');
     const code=(input?.value||'').trim().toUpperCase();
     if(!code){toast('Сначала введи промокод.');input?.focus();return}
-    if(localGame) return toast('Проверка кода доступна в Telegram');
+    if(localGame){
+      if(code!=='TEST')return toast('В демоверсии доступен код TEST');
+      return activities.visit('events','test');
+    }
     promoEnter.disabled=true;promoEnter.textContent='ПРОВЕРЯЕМ…';
     (async()=>{
       try{
@@ -875,17 +1030,5 @@ body.motion-off .water-shimmer{display:none!important}
 })();
 </script>
 
-<script>
- const layer=document.querySelector('#app .petals');
- for(let i=0;i<12;i++){
-   const p=document.createElement('i');p.className='petal';
-   p.style.setProperty('--level',(12+Math.random()*70)+'%');
-   p.style.left=(3+Math.random()*94)+'%';
-   p.style.setProperty('--dur',(8+Math.random()*6)+'s');
-   p.style.setProperty('--delay',(-i*1.1)+'s');
-   p.style.setProperty('--drift',(Math.random()*90-45)+'px');
-   layer.appendChild(p);
- }
-</script>
 </body>
 </html>
