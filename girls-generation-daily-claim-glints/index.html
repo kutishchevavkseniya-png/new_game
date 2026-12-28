@@ -164,8 +164,8 @@ body.motion-off .water-shimmer{display:none!important}
 
 </style>
 <link rel="stylesheet" href="home.css?v=gallery-2">
-<link rel="stylesheet" href="activities.css?v=3">
-<script src="activities.js?v=3"></script>
+<link rel="stylesheet" href="activities.css?v=9">
+<script src="activities.js?v=9"></script>
 </head>
 <body>
 <main id="app" aria-label="Girls Generation">
@@ -677,7 +677,7 @@ body.motion-off .water-shimmer{display:none!important}
  const ggDailyTasks=[
   {key:'login',title:'Войти в GIRLS GENERATION',reward:10,icon:'task-door.webp',desc:'Ежедневный вход в приложение'},
   {key:'collection',title:'Открыть коллекцию карточек',reward:10,icon:'task-cards.webp',desc:'Посмотри карты «Лунной гавани»'},
-  {key:'gacha',title:'Получить карту в гаче',reward:15,icon:'task-gacha.webp',desc:'Первая крутка дня бесплатна'},
+  {key:'gacha',title:'Получить карту в Gacha',reward:15,icon:'task-gacha.webp',desc:'Каждый день — один бесплатный билет'},
   {key:'heart',title:'Отправить другу сердечко',reward:20,icon:'task-heart.webp',desc:'Подарить сердечко другому игроку'}
  ];
  const weeklyRewards=[
@@ -716,16 +716,47 @@ body.motion-off .water-shimmer{display:none!important}
      saved.testCode=true;
    }
    if(action==='collection')saved.albumOpened=today;
-   if(action==='spin'){
-     if(saved.freeDay!==today)saved.freeDay=today;
-     else if(player.free_spins>0)player.free_spins--;
-     else if(player.coconuts>=price)player.coconuts-=price;
-     else throw new Error('Недостаточно кокосиков');
-     let pick=Math.random()*100;
-     const index=deck.findIndex(([,weight])=>(pick-=weight)<0);
-     if(index<0)throw new Error('Не удалось выбрать карту');
-     cards[index]=(cards[index]||0)+1;
-     draw={index,copies:cards[index]};
+   const limit=10;
+   if(saved.purchaseDay!==today){
+     saved.purchaseDay=today;
+     saved.purchased=0;
+   }
+   player.free_spins ??= 0; // Stored tickets, including legacy weekly rewards
+   if(saved.freeDay!==today){
+     saved.freeDay=today;
+     player.free_spins++;
+   }
+   if(action==='buy1'||action==='buy10'){
+     const n=action==='buy1'?1:10;
+     if(saved.purchased+n>limit)throw new Error('Достигнут дневной лимит покупки');
+     if(player.coconuts<n*price)throw new Error('Недостаточно кокосиков');
+     player.coconuts-=n*price;
+     player.free_spins+=n;
+     saved.purchased+=n;
+   }
+   const duplicates=()=>Object.values(cards).reduce((sum,n)=>sum+Math.max(0,n-1),0);
+   if(action==='exchange'){
+     if(duplicates()<3)throw new Error('Нужно три повтора');
+     let left=3;
+     for(const i of Object.keys(cards).sort((a,b)=>deck[b][1]-deck[a][1])){
+       const take=Math.min(left,cards[i]-1);
+       cards[i]-=take;
+       left-=take;
+       if(!left)break;
+     }
+     player.free_spins++;
+   }
+   if(action==='spin'||action==='spin10'){
+     const n=action==='spin'?1:10;
+     if(player.free_spins<n)throw new Error('Недостаточно билетов');
+     player.free_spins-=n;
+     draw=Array.from({length:n},()=>{
+       let pick=Math.random()*100;
+       const index=deck.findIndex(([,weight])=>(pick-=weight)<0);
+       if(index<0)throw new Error('Не удалось выбрать карту');
+       cards[index]=(cards[index]||0)+1;
+       return {index,copies:cards[index]};
+     });
      saved.lastSpin=today;
    }
    const tasks=[
@@ -748,7 +779,7 @@ body.motion-off .water-shimmer{display:none!important}
    if(localGame || taskKey || action!=='view')localStorage.setItem(key,JSON.stringify(saved));
    return {player,amount,currency,draw,
      hub:{player,cards,count:Object.keys(cards).length,price,redeemed:!!saved.testCode,
-       free:(saved.freeDay===today?0:1)+(player.free_spins||0)},
+       tickets:player.free_spins,limit,remaining:limit-saved.purchased,duplicates:duplicates()},
      daily:{weekday,streak:saved.streak,
        weekly_claims:saved.weekly.map(date=>({day:date-monday+1})),
        tasks:tasks.map(t=>({...t,claimed:saved[t.key]===today}))
@@ -835,7 +866,7 @@ body.motion-off .water-shimmer{display:none!important}
        </button>`;
       }).join('')}
      </div>
-     <div class="gg-weekly-foot"><span>Серия входов: <b>${streak}/7</b></span><span>Награда недели: <b>2 бесплатные крутки</b></span></div>
+     <div class="gg-weekly-foot"><span>Серия входов: <b>${streak}/7</b></span><span>Награда недели: <b>2 билета</b></span></div>
     </section>
     <p class="gg-daily-note">${localGame?'Новый день начинается в полночь по местному времени.':'Обновление в 00:00 по Москве.'}</p>
     <button class="gg-daily-back" type="button" data-daily-back>Все активности →</button>

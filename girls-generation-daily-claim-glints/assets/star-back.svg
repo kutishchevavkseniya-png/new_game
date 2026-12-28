@@ -1,0 +1,11 @@
+<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 200 300">
+<defs>
+<radialGradient id="r"><stop stop-color="#b35c77"/><stop offset=".46" stop-color="#4f233e"/><stop offset="1" stop-color="#1b0c1d"/></radialGradient>
+<g id="c" fill="none" stroke="#f4b39e"><path d="M12 73Q12 38 24 31T76 12Q42 11 31 24T12 73M15 15Q52 16 26 33T15 15M20 20L25 22 22 25Z"/><path d="M14 92Q28 19 90 14M12 56Q38 50 42 17"/></g>
+<g id="s"><path d="M100 78L108 142 154 150 108 158 100 222 92 158 46 150 92 142Z" fill="#ffdbb4"/><path d="M100 78V150L108 142ZM100 222V150L92 158ZM46 150H100L92 142ZM154 150H100L108 158Z" fill="#ac5263"/></g></defs>
+<rect width="200" height="300" fill="url(#r)"/>
+<g fill="none" stroke="#e8aa9d"><rect x="4" y="4" width="192" height="292" rx="8" stroke-width="3"/><rect x="10" y="10" width="180" height="280" rx="6"/><ellipse cx="100" cy="150" rx="79" ry="126" stroke-width=".6"/><circle cx="100" cy="150" r="63" stroke-dasharray="1 4"/><circle cx="100" cy="150" r="42" stroke-width=".6"/></g>
+<use href="#c"/><use href="#c" transform="translate(200) scale(-1 1)"/><use href="#c" transform="translate(0 300) scale(1 -1)"/><use href="#c" transform="translate(200 300) scale(-1)"/>
+<use href="#s" transform="rotate(45 100 150) translate(30 45) scale(.7)"/><use href="#s"/>
+<path id="m" fill="#ffddb9" d="M105 44a12 12 0 1 0 6 19 11 11 0 0 1-6-19"/><use href="#m" transform="rotate(180 100 150)"/>
+</svg>

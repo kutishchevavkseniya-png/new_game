@@ -115,14 +115,6 @@
 .single-card {width:min(52cqw,22.5cqh);margin:1.8cqh auto;perspective:900px}
 .single-card .moon-card {box-shadow:0 0 25px #e492a56b,0 0 90px #cf779a38}
 .prize {position:relative}
-.prize.reveal .moon-card {animation:turn-card .82s cubic-bezier(.15,.64,.22,1) both}
-.prize.reveal .moon-card::before {background:linear-gradient(105deg,transparent 35%,#fff5ceaa 48%,transparent 60%) 180% 0/300% 100% no-repeat;animation:shine-card .7s ease .39s both}
-.prize.reveal strong,.prize.reveal>span {animation:name-card .35s ease .46s both}
-@keyframes turn-card {
-  0% {transform:translateY(12%) rotateY(-100deg) scale(.5);opacity:0}
-  68% {transform:translateY(-1%) rotateY(9deg) scale(1.05);opacity:1}
-  100% {transform:translateY(0) rotateY(0) scale(1)}
-}
 @keyframes shine-card {from{background-position:120% 0}to{background-position:-20% 0}}
 @keyframes name-card {from{opacity:0;transform:translateY(6px)}to{opacity:1;transform:none}}
 .moon-grid {display:grid;grid-template-columns:repeat(3,minmax(0,1fr));gap:2.5cqh 3cqw;margin:3cqh auto;width:min(100%,54cqh)}
@@ -140,6 +132,170 @@
   .hub-links a {padding-block:3cqw}
   .section-tile {min-height:12cqh}
 }
+.pass{display:inline-grid;place-items:center;transform:rotate(-25deg);background:linear-gradient(125deg,#723450,#c9718d,#50203a);width:1.55em;height:.94em;margin-right:.35em;color:#ffe4bc;border:1px solid;outline:1px solid #ffc5b0;outline-offset:-3px;border-radius:3px;font:normal 1em/1 Georgia}
+.sheet:has(.altar){background:linear-gradient(#1b0818ed,#32102455 45%,#1d0818de 75%,#140915),url(assets/palace.jpg) center/cover}
+.altar{height:clamp(72cqw,47cqh,116cqw);position:relative;isolation:isolate}
+.altar nav{position:absolute;left:0;top:50%;translate:0 -50%;display:grid;gap:2.4cqw;z-index:2}
+.altar button,.summons button{border:1px solid #e8a4ac;outline:1px solid #ffd1bc80;outline-offset:-4px;border-radius:3cqw;background:linear-gradient(155deg,#4b2036,#210f1e 55%,#5f233b);box-shadow:0 3px 12px #16061399,inset 0 0 12px #fb94aa55;color:#ffe0dc;font:italic 3.25cqw Georgia;padding:0;width:19cqw;height:18cqw}
+.altar svg{display:block;width:7cqw;margin:0 auto 1cqw;filter:drop-shadow(0 0 4px #ff96bd)}
+.stack{position:absolute;width:min(41cqw,21cqh);aspect-ratio:2/3;top:45%;left:53%;transform:translate(-50%,-50%);animation:hoverDeck 4s ease-in-out infinite}
+.stack i{position:absolute;inset:0;background:url(assets/star-back.svg) center/cover;border-radius:6% / 4%;transform:rotate(-13deg) translateX(-8%);box-shadow:0 0 4px #ffbbb0,0 6px 18px #1c0415,inset 0 0 0 2px #ffcdaa}
+.stack i+i{transform:rotate(18deg) translateX(8%)}
+.stack i:last-child{transform:rotate(7deg)}
+.stack:before{content:"";position:absolute;inset:18% -45%;border:1px solid #ffdaca;transform:rotate(-36deg);border-radius:100%;box-shadow:0 0 13px #ff93b9,inset 0 0 12px #ff94ac}
+.stack:after{content:"✦";position:absolute;top:-16%;left:40%;font:8cqw Georgia;text-shadow:0 0 8px #fff,23cqw 18cqw 3px #ffd6da,-21cqw 49cqw 4px #ffdede}
+@keyframes hoverDeck{50%{translate:0 -2cqw}}
+.nyx{position:absolute;width:43cqw;aspect-ratio:284/230;bottom:2%;right:-2%;background:url(assets/nyx-motion.png?v=2) 0 0/600% 600%;animation:nyxLoop 1.8s steps(1,end) infinite,nyxFloat 3.6s ease-in-out infinite;filter:drop-shadow(0 1px 5px #fb99c6aa)}
+@keyframes nyxFloat{50%{transform:translateY(-1.1cqw) rotate(-1deg)}}
+@keyframes nyxLoop{
+ 0.00000%{background-position:0% 0%}
+ 2.77778%{background-position:20% 0%}
+ 5.55556%{background-position:40% 0%}
+ 8.33333%{background-position:60% 0%}
+ 11.11111%{background-position:80% 0%}
+ 13.88889%{background-position:100% 0%}
+ 16.66667%{background-position:0% 20%}
+ 19.44444%{background-position:20% 20%}
+ 22.22222%{background-position:40% 20%}
+ 25.00000%{background-position:60% 20%}
+ 27.77778%{background-position:80% 20%}
+ 30.55556%{background-position:100% 20%}
+ 33.33333%{background-position:0% 40%}
+ 36.11111%{background-position:20% 40%}
+ 38.88889%{background-position:40% 40%}
+ 41.66667%{background-position:60% 40%}
+ 44.44444%{background-position:80% 40%}
+ 47.22222%{background-position:100% 40%}
+ 50.00000%{background-position:0% 60%}
+ 52.77778%{background-position:20% 60%}
+ 55.55556%{background-position:40% 60%}
+ 58.33333%{background-position:60% 60%}
+ 61.11111%{background-position:80% 60%}
+ 63.88889%{background-position:100% 60%}
+ 66.66667%{background-position:0% 80%}
+ 69.44444%{background-position:20% 80%}
+ 72.22222%{background-position:40% 80%}
+ 75.00000%{background-position:60% 80%}
+ 77.77778%{background-position:80% 80%}
+ 80.55556%{background-position:100% 80%}
+ 83.33333%{background-position:0% 100%}
+ 86.11111%{background-position:20% 100%}
+ 88.88889%{background-position:40% 100%}
+ 91.66667%{background-position:60% 100%}
+ 94.44444%{background-position:80% 100%}
+ 97.22222%{background-position:100% 100%}
+}
+.summons{display:flex;gap:3cqw;margin:2cqh 0}
+.summons button{position:relative;width:50%;height:22cqw;font-size:5.25cqw;border-radius:6cqw;background:linear-gradient(#71304b,#391529 46%,#732948);box-shadow:inset 0 0 14px #ff97b2aa,0 0 12px #ef729966}
+.summons button:before{content:"✧";position:absolute;top:-.65em;left:50%;translate:-50%;font:7cqw Georgia;text-shadow:0 0 5px #ff90a8}
+.summons .amount{justify-content:center;margin-top:1cqw;font-size:4cqw}
+.summons small{display:block;font:3cqw Arial;margin-top:1cqw}
+.draw-area .odds{margin-top:2cqh}
+.ten{display:grid;grid-template-columns:repeat(5,1fr);gap:3cqw 1cqw;width:100%;color:#ffdcbb}
+.ten em{display:block;font-style:normal;margin-top:1cqw}
+.folio{display:grid;grid-template-columns:1fr 1fr;gap:3cqw;align-items:center}
+.folio .moon-grid{grid-template-columns:1fr 1fr;gap:2cqw}
+.folio button[aria-pressed=true] .moon-card{outline:2px solid #ffd2ad;box-shadow:0 0 14px #ff958c}
+.folio small{white-space:nowrap;font-size:2.8cqw;color:#ffdcab;padding:2px 3px}
+.folio .card-detail,.market{text-align:center;padding:3cqw}
+.folio strong{font-size:5cqw;margin:2cqw auto}
+.sheet .folio p{font-size:3.5cqw}
+.album-area progress{display:block;margin:2cqh auto;width:90%;height:6px;accent-color:#ea95ad}
+.market{margin:6cqh auto}
+.market strong{font-size:7cqw}
+.market button:disabled{opacity:.55}
+.event-hub .news-link{min-height:44px}
+/* Each card has two independent faces and its own rarity glow. */
+.foil,.flip,.reverse,.rays{display:block}
+.foil{position:relative;perspective:850px;isolation:isolate;--delay:calc(var(--j)*105ms)}
+.flip{position:relative;transform-style:preserve-3d}
+.foil .moon-card,.reverse{backface-visibility:hidden;-webkit-backface-visibility:hidden}
+.reverse{position:absolute;inset:0;transform:rotateY(180deg);background:url(assets/star-back.svg) center/cover;border-radius:7% / 5%;box-shadow:0 0 13px #e48d90}
+.foil .moon-card{box-shadow:0 0 10px color-mix(in srgb,var(--glow) 55%,transparent);border-color:var(--glow)}
+.foil::before{content:"";position:absolute;inset:-28%;background:radial-gradient(ellipse,var(--glow),transparent 67%);opacity:.38;z-index:-1}
+.rays{display:none;position:absolute;inset:0;pointer-events:none}
+.reveal .rays{display:block}
+.rays i{position:absolute;top:50%;left:50%;font:5cqw Georgia;color:#fff4db;text-shadow:0 0 7px var(--glow);opacity:0}
+.ten .rays i{font-size:2.6cqw}
+.reveal .foil{animation:deal 1.5s cubic-bezier(.2,.7,.25,1) var(--delay) both}
+.reveal .flip{animation:unseal 1.48s var(--delay) both}
+.reveal .foil::before{animation:pulseFoil 1.55s var(--delay) both}
+.reveal .rays i{animation:scatter .88s ease-out calc(var(--delay) + .89s) both}
+.reveal .moon-card::before{background:linear-gradient(112deg,transparent 37%,#fff5ceaa 48%,transparent 60%) 180% 0/300% 100% no-repeat;animation:shine-card .75s ease calc(var(--delay) + 1s) both}
+.prize.reveal strong,.prize.reveal>span{animation:name-card .35s ease calc(1.13s + var(--j,0)*105ms) both}
+.ten button{--start:calc((2 - mod(var(--j),5))*107%);--lift:calc((.5 - round(down,var(--j)/5,1))*125%)}
+@keyframes deal{
+  0%{opacity:0;transform:translate(var(--start,0%),var(--lift,20%)) rotate(-17deg) scale(.63)}
+  15%{opacity:1}
+  40%{transform:translateY(-4%) rotate(5deg) scale(.94)}
+  72%{transform:translateY(-2%) rotate(-2deg) scale(1.06)}
+  100%{transform:none}
+}
+@keyframes unseal{
+  0%,35%{transform:rotateY(-180deg)}
+  48%{transform:rotateY(-165deg)}
+  78%{transform:rotateY(10deg)}
+  100%{transform:rotateY(0)}
+}
+@keyframes pulseFoil{0%{opacity:0;transform:scale(.3)}55%{opacity:.42}68%{opacity:.95;transform:scale(1.22)}100%{opacity:.38;transform:scale(1)}}
+@keyframes scatter{
+  0%{opacity:0;transform:rotate(var(--angle)) translateY(-2cqw) scale(.1)}
+  25%{opacity:1}
+  100%{opacity:0;transform:rotate(var(--angle)) translateY(-37cqw) scale(1.1)}
+}
+.ten .rays{transform:scale(.48)}
+.sheet:has(.prize){overflow-x:hidden}
+.ten button{padding:0;min-width:0;background:none;color:inherit;font:inherit;border:0;cursor:zoom-in}
+.ten button:active{scale:.96}
+.prize-view{margin:auto;padding:0;border:0;width:min(90vw,390px);max-height:94dvh;background:transparent;color:var(--ink);border-radius:22px;overscroll-behavior:contain}
+.prize-view::backdrop{background:#100511d9;backdrop-filter:blur(5px)}
+.prize-view .event-tile{padding:22px 18px;text-align:center;border-radius:22px}
+.prize-view .moon-card{width:min(65%,29dvh);margin:0 auto 15px}
+.prize-view .dismiss-prize{position:absolute;right:6px;top:6px;width:44px;height:44px;border:0;background:none;font:28px Georgia;color:inherit;z-index:1}
+.prize-view strong{font-size:clamp(22px,6vw,30px);margin-bottom:6px}
+.prize-view .card-detail>span:not(.moon-card){color:#ffc4ca;font-size:14px}
+.sheet .prize-view .card-detail p{font:16px/1.35 Georgia;margin:12px auto;max-width:290px}
+.prize-view .card-detail small{font-size:13px}
+.prize-view .rose-action{margin:16px auto 0;width:80%;min-height:44px;font-size:15px}
+.prize-view[open]{animation:name-card .22s ease-out}
+.slide-window{overflow:hidden;touch-action:pan-y pinch-zoom;user-select:none;-webkit-user-select:none;cursor:grab}
+.slide-window:active{cursor:grabbing}
+.prize-track{display:flex}
+.prize-track article{flex:0 0 100%;min-width:0;padding:5px 0}
+.prize-track article>span:not(.moon-card){color:#ffc4ca;font-size:14px}
+.prize-pager{display:flex;align-items:center;justify-content:center;gap:14px;margin-top:6px}
+.prize-pager button{border:1px solid #ffc8cc80;color:#ffdddc;background:#511e3499;width:44px;height:44px;border-radius:50%;font:30px/1 Georgia}
+.prize-pager button:disabled{opacity:.3}
+.prize-pager output{width:64px;font:italic 18px Georgia}
+.prize-view .rose-action{margin-top:8px}
+.prize .show-all{height:44px;background:transparent;color:#ffe0dc;border:none;text-decoration:underline;text-underline-offset:4px}
+.prize:has(.ten)>small:not([hidden]){display:grid;align-items:center;height:44px}
+.prize .show-all[hidden],.prize small[hidden]{display:none}
+.ten button:disabled{opacity:1;cursor:default}
+.ten button.dealing{animation:spread .58s cubic-bezier(.15,.7,.21,1) calc(var(--j)*44ms) backwards}
+.ten button:not(.opened){cursor:pointer}
+.ten button:not(.opened) .flip{transform:rotateY(180deg)}
+.ten button:not(.opened) .foil::before{background:radial-gradient(ellipse,#ec9cb8,transparent 68%)}
+.ten button:not(.opened) em{visibility:hidden}
+.ten button.reveal{position:relative;animation:spotlight calc(1.25s + var(--pause)) ease}
+.ten button.reveal .foil{--delay:var(--pause)}
+.ten button.reveal .foil::before{animation:pulseFoil calc(1.25s + var(--pause)) both}
+.ten button.reveal em{animation:name-card .26s ease calc(var(--pause) + .76s) both}
+.ten button.reveal .flip{animation-duration:1.04s}
+.ten button.reveal .rays i{animation-delay:calc(var(--pause) + .61s)}
+.ten button.reveal .moon-card::before{animation-delay:calc(var(--pause) + .72s)}
+.summons button:disabled{opacity:.55}
+@keyframes spread{
+  from{opacity:0;transform:translate(var(--start),var(--lift)) rotate(-17deg) scale(.8)}
+  15%{opacity:1}
+  to{transform:none}
+}
+@keyframes spotlight{
+  0%,100%{scale:1;translate:0 0;z-index:0}
+  35%{scale:1.07;translate:0 -4%;z-index:3}
+  70%{scale:1.2;translate:0 -7%;z-index:4}
+}
+
 .hub-top {gap:1.75cqw}
 .hub-top>span:first-child {font-size:4.15cqw;white-space:nowrap}
 .demo-label {color:var(--accent);font-size:2.8cqw}
