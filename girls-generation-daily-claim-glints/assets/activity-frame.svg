@@ -1,0 +1,17 @@
+<svg viewBox="0 0 100 100" xmlns="http://www.w3.org/2000/svg" xmlns:xlink="http://www.w3.org/1999/xlink">
+<defs>
+ <linearGradient id="rose" x2=".28" y2="1">
+ <stop stop-color="#fff5ee"/><stop offset=".22" stop-color="#c88c99"/><stop offset=".47" stop-color="#fff3ef"/><stop offset=".65" stop-color="#ae6979"/><stop offset=".87" stop-color="#ffdbcf"/><stop offset="1" stop-color="#b77c88"/>
+ </linearGradient>
+ <g id="sprig" fill="url(#rose)" stroke="#623a48" stroke-width=".45">
+ <path d="M37 92Q8 86 6 54Q12 80 37 92"/>
+ <path d="M12 73Q1 69 3 55Q11 61 12 73M22 84Q10 85 6 74Q16 74 22 84M30 89Q18 91 14 85Q25 82 30 89"/>
+ <circle cx="7" cy="50" r="2.4"/><circle cx="9" cy="42" r="1.6"/>
+ </g>
+</defs>
+<circle cx="50" cy="50" r="42" fill="none" stroke="#573441" stroke-width="4"/>
+<circle cx="50" cy="50" r="42" fill="none" stroke="url(#rose)" stroke-width="2.8"/>
+<use xlink:href="#sprig"/><use xlink:href="#sprig" transform="translate(100 0) scale(-1 1)"/>
+<path fill="url(#rose)" stroke="#704651" stroke-width=".6" d="M50 0Q51 8 59 9Q51 10 50 18Q49 10 41 9Q49 8 50 0M50 84L56 91L50 100L44 91Z"/>
+<path fill="#fff5ec" d="M50 3L51 8L56 9L51 10L50 15L49 10L44 9L49 8ZM50 87L52 91L50 96L48 91Z"/>
+</svg>

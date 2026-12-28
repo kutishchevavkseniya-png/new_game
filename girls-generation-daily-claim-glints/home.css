@@ -9,6 +9,7 @@ body {
   height: 100dvh;
   isolation: isolate;
   overflow: hidden;
+  overflow: clip;
   container-type: size;
   background: #31202d url(assets/palace.jpg) center / cover no-repeat;
   color: #fff1ed;
@@ -148,7 +149,6 @@ header {
   border:1px solid #ffdecb80;
   border-radius:8cqw;
   box-shadow:inset 0 1px 6px #ffdacf40,0 6px 20px #1c0c1a55;
-  backdrop-filter:blur(14px);
 }
 .home-menu button {
   position:relative;
@@ -176,7 +176,9 @@ header {
   border-radius:50%;
   box-shadow:0 0 8px #f9959f;
 }
-.sheet-wrap {backdrop-filter:blur(5px)}
+.sheet-wrap {overflow:hidden;overflow:clip;transition:opacity .22s ease,visibility 0s linear .22s}
+.sheet-wrap.open {transition-delay:0s}
+.sheet {transition:transform .24s cubic-bezier(.22,.7,.25,1)}
 .sheet-wrap:not(.open) {visibility:hidden}
 .sheet {
   background:linear-gradient(160deg,#50303fef,#271722fa 68%,#38202efc);
@@ -316,13 +318,19 @@ header {
   --shade:#331820;
 }
 body {background:#100f18}
-#app {background:var(--surface) var(--art) 57% center/cover no-repeat;color:var(--ink)}
+#app {background:var(--surface);color:var(--ink)}
+.scenery,.scenery i {position:absolute;inset:0;pointer-events:none}
+.scenery {z-index:-1}
+.scenery i {background:var(--art) 57% center/cover no-repeat;opacity:0;transition:opacity .34s ease}
+#app[data-story="harbor"] .scenery [data-story="harbor"],
+#app[data-story="silence"] .scenery [data-story="silence"],
+#app[data-story="summer"] .scenery [data-story="summer"] {opacity:1}
 #app::before {
   background:linear-gradient(180deg,#04071088,transparent 23%,transparent 53%,#090811aa 86%,#09081180),
     radial-gradient(ellipse 75% 38% at 15% 23%,var(--shade),transparent);
   opacity:.89;
 }
-#app[data-story="silence"] {background-position:46% 38%}
+.scenery [data-story="silence"] {background-position:46% 38%}
 #app[data-story="silence"] .petals {display:none}
 #lobby {position:absolute;inset:0;touch-action:pan-y pinch-zoom}
 header {top:max(2%,env(safe-area-inset-top));left:6.5%}
@@ -359,7 +367,7 @@ header {top:max(2%,env(safe-area-inset-top));left:6.5%}
 .companion {
   background:url(assets/story-poses.png) var(--pose) center/300% 100% no-repeat;
   aspect-ratio:1;
-  filter:drop-shadow(0 1px 2px #090714aa) drop-shadow(0 0 3px #f4daff42);
+  filter:drop-shadow(0 1px 2px #090714aa);
 }
 .read-action .lily::before {pointer-events:none}
 .home-menu .available::after {background:var(--accent);box-shadow:0 0 7px var(--accent)}
@@ -381,27 +389,35 @@ header {top:max(2%,env(safe-area-inset-top));left:6.5%}
 .story-picker [aria-pressed=true]::after {background:var(--accent);border-color:var(--accent);box-shadow:0 0 9px var(--accent)}
 .home-menu {
   bottom:max(4%,calc(env(safe-area-inset-bottom) + 10px));left:4%;right:4%;
-  background:color-mix(in srgb,var(--surface) 72%,transparent);
+  background:color-mix(in srgb,var(--surface) 91%,transparent);
   border-color:var(--edge);border-radius:7cqw;
 }
 .home-menu button {font-size:clamp(10px,2.85cqw,14px);min-width:0}
 .home-menu .activity-link {align-content:end;color:var(--accent)}
 .activity-link .companion {
-  width:min(19cqw,10cqh);
+  width:min(18cqw,9.5cqh);
   position:absolute;
-  bottom:calc(2.45cqw + 1.2em);
+  bottom:calc(2.45cqw + 1.55em);
   left:50%;
   transform:translateX(-50%);
   background-color:color-mix(in srgb,var(--accent) 15%,var(--surface));
-  border:1px solid var(--edge);
+  border:2px solid var(--surface);
   border-radius:50%;
-  box-shadow:inset 0 0 10px #ffefdc40,0 2px 6px #0005;
+  box-shadow:inset 0 0 8px #ffefdc40,0 0 0 1px var(--accent),0 0 9px #f4c1df44;
+}
+.activity-link .companion::after {
+  content:"";
+  position:absolute;
+  inset:-15%;
+  background:url(assets/activity-frame.svg) center/contain no-repeat;
+  filter:var(--metal);
+  pointer-events:none;
 }
 .home-menu .available::after {right:2cqw}
 .sheet .activities .gg-novel-card {background:color-mix(in srgb,var(--accent) 8%,transparent);border-color:var(--edge);color:var(--ink)}
 .sheet .activities .gg-novel-card small {margin:0}
 .sheet .activities small,.sheet .activities i {color:var(--accent)}
-.sheet-wrap {background:#05081166}
+.sheet-wrap {background:#050811a3}
 .sheet {
   background:linear-gradient(165deg,color-mix(in srgb,var(--surface),white 9%),var(--surface) 55%);
   color:var(--ink);border-color:var(--edge);
@@ -454,12 +470,13 @@ header {top:max(2%,env(safe-area-inset-top));left:6.5%}
 [data-story="silence"] .atmosphere::before,
 [data-story="silence"] .atmosphere::after {
   left:41%;width:78%;height:24%;top:5%;
-  background:url(assets/mist.svg) center/100% 100% no-repeat;
-  mask-image:radial-gradient(ellipse at center,black 4%,transparent 68%);
-  animation:mist-drift 14s ease-in-out infinite alternate;
+  background:radial-gradient(ellipse 42% 16% at 45% 55%,#c9e6f4a8,transparent),
+    radial-gradient(ellipse 33% 21% at 70% 42%,#c0dfea94,transparent),
+    radial-gradient(ellipse 32% 14% at 28% 36%,#b4d2e89c,transparent);
+  animation:mist-drift 9s ease-in-out infinite alternate;
 }
 [data-story="silence"] .atmosphere::after {
-  top:19%;left:42%;height:22%;animation:mist-drift 19s ease-in-out -8s infinite alternate-reverse;
+  top:19%;left:42%;height:22%;animation:mist-drift 13s ease-in-out -8s infinite alternate-reverse;
 }
 @keyframes mist-drift {
   from {transform:translate3d(-12%,3%,0);opacity:.28}
@@ -472,6 +489,7 @@ header {top:max(2%,env(safe-area-inset-top));left:6.5%}
 [data-story="harbor"] .atmosphere::after {
   top:47%;bottom:0;left:8%;width:88%;
   background:repeating-linear-gradient(178deg,transparent 0 6px,#ffeddca3 7px,transparent 9px 16px);
+  -webkit-mask-image:radial-gradient(ellipse 26% 60% at 60% 52%,black,transparent);
   mask-image:radial-gradient(ellipse 26% 60% at 60% 52%,black,transparent);
   animation:ripples 5s ease-in-out infinite alternate;
 }
@@ -484,16 +502,17 @@ header {top:max(2%,env(safe-area-inset-top));left:6.5%}
 [data-story="summer"] .petal {
   top:var(--level);width:3px;height:3px;border-radius:50%;background:#fffad3;
   box-shadow:0 0 4px 1px #ffda92,0 0 11px 3px #ff993650;
-  animation:golden-dust calc(var(--dur) * .55) ease-in-out var(--delay) infinite;
+  animation:golden-dust var(--dur) ease-in-out var(--delay) infinite;
 }
-[data-story="summer"] .petal:nth-child(3n){width:6px;height:6px;filter:blur(1.3px)}
+[data-story="summer"] .petal:nth-child(3n){width:6px;height:5px}
 @keyframes golden-dust {
   0%,100% {opacity:0}
   38% {opacity:.9}
   100% {transform:translate3d(var(--drift),-20cqh,0)}
 }
+.scene-paused .atmosphere::before,.scene-paused .atmosphere::after,
+.scene-paused .petal {animation-play-state:paused}
 .motion-off .atmosphere {display:none}
-@media (prefers-reduced-motion:reduce){.atmosphere{display:none}}
 
 [data-story="silence"] .feature p {max-width:49cqw}
 [data-story="silence"] .atmosphere {clip-path:polygon(66% 0,100% 0,100% 20%,83% 41%,50% 41%)}
