@@ -277,6 +277,96 @@ function createActivities({title, copy, extra, open, close, transact, notify, re
       </div><button class="rose-action" data-hub="draw">К призыву →</button>
       <button class="news-link" data-hub="trade">Обмен →</button></div>`;
   }
+  function friendPanel(){
+    const social=state.social;
+    if(demo||!social?.friendCode)return '';
+    const invitations=(social.friendRequests||[]).map((invite,j)=>`
+      <div class="event-tile proposal friend-invite">
+        <b>${invite.outgoing?'Заявка отправлена':'Хочет дружить'} · ${esc(invite.name)}</b>
+        <div>${invite.outgoing?'':'<button data-confirm-friend="'+j+'">Принять</button>'}
+        <button data-decline-friend="${j}">${invite.outgoing?'Отозвать':'Отклонить'}</button></div>
+      </div>`).join('');
+    return invitations+`<div class="event-tile friend-panel">
+      <label for="ggMyCode">Мой код дружбы</label>
+      <div class="friend-row">
+        <input id="ggMyCode" readonly value="${esc(social.friendCode)}" spellcheck="false">
+        <button type="button" data-copy-code>Копировать</button>
+      </div>
+      <small>Поделись кодом с другом. После подтверждения вы увидите коллекции друг друга.</small>
+      <form data-invite>
+        <label for="ggFriendCode">Добавить друга</label>
+        <div class="friend-row">
+          <input id="ggFriendCode" name="code" placeholder="Код друга" autocomplete="off" autocapitalize="characters" maxlength="24" spellcheck="false" required>
+          <button type="submit">Отправить</button>
+        </div>
+        <output role="alert"></output>
+      </form>
+    </div>`;
+  }
+  async function friendAction(action,args){
+    if(busy)return;
+    const id=++request;
+    const hub=extra.querySelector('.event-hub');
+    busy=true;
+    hub.inert=true;
+    try{
+      const data=await transact(action,deck,args);
+      if(id!==request)return;
+      state=data.hub;
+      peer=-1;
+      render();
+      notify(({requestFriend:'Заявка отправлена',acceptFriend:'Теперь вы друзья',rejectFriend:'Заявка закрыта',removeFriend:'Друг удалён'})[action]);
+    }catch(error){
+      if(id!==request)return;
+      const out=hub.querySelector('[data-invite] output');
+      if(out&&action==='requestFriend')out.textContent=error.message;
+      else notify(error.message);
+    }finally{
+      busy=false;
+      hub.inert=false;
+    }
+  }
+  extra.addEventListener('submit',e=>{
+    if(!e.target.matches('[data-invite]'))return;
+    e.preventDefault();
+    const code=e.target.elements.code.value.replace(/[\s-]/g,'').toUpperCase();
+    const out=e.target.querySelector('output');
+    if(!/^[A-F0-9]{12}$/.test(code)){out.textContent='В коде 12 символов — цифры и буквы A–F.';return}
+    if(code===state.social.friendCode){out.textContent='Это твой код. Введи код друга.';return}
+    friendAction('requestFriend',{code});
+  });
+  async function copyFriendCode(){
+    const field=extra.querySelector('#ggMyCode');
+    try{
+      await navigator.clipboard.writeText(field.value);
+      notify('Код скопирован');
+    }catch{
+      field.focus();
+      field.select();
+      field.setSelectionRange(0,field.value.length);
+      notify('Зажми выделенный код и выбери «Копировать»');
+    }
+  }
+  function confirmRemoval(){
+    const f=friends()[peer];
+    const dialog=extra.querySelector('.offer-dialog');
+    dialog.setAttribute('aria-label','Удаление друга');
+    dialog.innerHTML=`<form class="event-tile" method="dialog">
+      <strong>Удалить из друзей?</strong>
+      <p>${esc(f.name)} больше не увидит твою коллекцию. Открытые заявки на обмен между вами закроются.</p>
+      <button value="cancel" class="rose-action">Отмена</button>
+      <button value="remove" class="news-link">Удалить</button>
+    </form>`;
+    dialog.onclick=null;
+    dialog.onsubmit=e=>{
+      if(e.submitter?.value==='remove'){
+        e.preventDefault();
+        dialog.close();
+        friendAction('removeFriend',{friendId:f.id});
+      }
+    };
+    dialog.showModal();
+  }
   function trade(){
     const f=friends()[peer];
     const nav=`<div class="filters"><button data-section="friends" aria-pressed="${section==='friends'}">С друзьями</button><button data-section="market" aria-pressed="${section==='market'}">Биржа</button></div>`;
@@ -296,7 +386,8 @@ function createActivities({title, copy, extra, open, close, transact, notify, re
         <div class="friend-grid">${ids.map(i=>`<button data-preview="${i}" aria-label="${deck[i][0]}" class="${f.cards[i]?'':'unowned'}">${picture(i)}<small>${f.cards[i]?'×'+Number(f.cards[i]):'Нет'}</small></button>`).join('')}</div>
         <button class="rose-action" data-offer="gift" ${extras().length?'':'disabled'}>Подарить карту</button>
         <button class="rose-action" data-offer="swap" ${extras().some(i=>need.includes(i))&&ids.some(i=>f.cards[i]>1)?'':'disabled'}>Обменяться</button>
-        <small>Меняй свой повтор на один из повторов друга, если у него ещё нет твоей карты.</small>`;
+        <small>Меняй свой повтор на один из повторов друга, если у него ещё нет твоей карты.</small>
+        ${!demo&&state.social.friendCode?'<button class="news-link" data-remove-friend>Удалить из друзей</button>':''}`;
     }else{
       body=friends().map((f,j)=>`<button class="listing event-tile" data-friend="${j}">
         <span class="face">${esc(f.name[0])}</span><div><b>${esc(f.name)}</b><small>Собрано ${ids.filter(i=>f.cards[i]).length} из ${deck.length} · Для обмена · ${missing(f).filter(i=>copies(i)>1).length}</small></div><span>›</span></button>`).join('')||'<p>Список друзей пока пуст</p>';
@@ -306,11 +397,11 @@ function createActivities({title, copy, extra, open, close, transact, notify, re
       <p>${deck[s.outgoing?s.card:s.want][0]} → ${deck[s.outgoing?s.want:s.card][0]}</p>
       ${!s.outgoing||demo?`<button data-accept="${j}">${s.outgoing?'Принять за тестового друга':'Принять'}</button>`:''}
       <button data-reject="${j}">${s.outgoing?'Отозвать':'Отклонить'}</button></div>`).join('');
-    if(section==='friends')body=requests+body;
+    if(section==='friends')body=requests+(!f?friendPanel():'')+body;
     return `<div class="album-area trade">${nav}${demo?'<small>Локальные тестовые профили</small>':''}${body}
       <button class="news-link" data-refresh-trade>Обновить ↻</button>
       <details class="odds"><summary>Обмен повторов на билет</summary>
-      <p>Три повтора за один билет. Сначала спишутся обычные карты. Последний экземпляр останется у тебя.</p>
+      <p>Три повтора за один билет. Сначала спишутся карты с наибольшим числом копий. Последний экземпляр останется у тебя.</p>
       <button class="rose-action" data-pay="exchange" ${state.duplicates<3?'disabled':''}>Обменять 3 на ${ticket(1)}</button></details></div>`;
   }
   function offer(action,card=null,j=null){
@@ -525,7 +616,13 @@ function createActivities({title, copy, extra, open, close, transact, notify, re
     if('preview' in d)return inspectPrize(Number(d.preview),ids,true);
     if('filter' in d){filter=d.filter;return render()}
     if('section' in d){section=d.section;peer=-1;return render()}
-    if('refreshTrade' in d)return visit('trade');
+    if('refreshTrade' in d){peer=-1;return visit('trade')}
+    if('copyCode' in d)return copyFriendCode();
+    if('removeFriend' in d)return confirmRemoval();
+    if('confirmFriend' in d||'declineFriend' in d){
+      const invite=state.social.friendRequests[Number(d.confirmFriend??d.declineFriend)];
+      return friendAction('confirmFriend' in d?'acceptFriend':'rejectFriend',{friendRequestId:invite.id});
+    }
     if('friend' in d){peer=Number(d.friend);return render()}
     if('shatter' in d)return offer('break',Number(d.shatter));
     if('offer' in d)return offer(d.offer);
