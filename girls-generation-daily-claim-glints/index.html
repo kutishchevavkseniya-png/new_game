@@ -164,8 +164,8 @@ body.motion-off .water-shimmer{display:none!important}
 
 </style>
 <link rel="stylesheet" href="home.css?v=gallery-2">
-<link rel="stylesheet" href="activities.css?v=9">
-<script src="activities.js?v=9"></script>
+<link rel="stylesheet" href="activities.css?v=11">
+<script src="activities.js?v=11"></script>
 </head>
 <body>
 <main id="app" aria-label="Girls Generation">
@@ -205,7 +205,8 @@ body.motion-off .water-shimmer{display:none!important}
 <div class="sheet-wrap" id="sheetWrap" aria-hidden="true"><section class="sheet" role="dialog" aria-modal="true" aria-labelledby="sheetTitle"><button class="sheet-close" id="sheetClose" aria-label="Закрыть">×</button><span class="sheet-gem medal"></span><h2 id="sheetTitle">Раздел</h2><p id="sheetText">Добро пожаловать.</p><div id="sheetExtra"></div></section></div>
   <div class="toast" id="toast" role="status" aria-live="polite"></div>
 </main>
-<script>
+<script type="module">
+import {cardMarket} from './card-market.js?v=2';
 (()=>{
  const tg=window.Telegram?.WebApp;if(tg){tg.ready();tg.expand();try{tg.setHeaderColor('#38243d');tg.setBackgroundColor('#38243d');tg.disableVerticalSwipes?.()}catch(e){}}
  const app=document.getElementById('app'),wrap=document.getElementById('sheetWrap'),title=document.getElementById('sheetTitle'),copy=document.getElementById('sheetText'),extra=document.getElementById('sheetExtra'),toastEl=document.getElementById('toast');let toastTimer;
@@ -246,10 +247,10 @@ body.motion-off .water-shimmer{display:none!important}
  const SUPABASE_URL='https://wenugtkuvqlesdurmlyq.supabase.co';
  const SUPABASE_ANON_KEY='sb_publishable_WLKVrGmqV1IBo7XGkwZDaA_Ujb1KQ7N';
  const AUTH_FUNCTION_URL=SUPABASE_URL+'/functions/v1/swift-worker';
- const WALLET_DEFAULTS={coconuts:100,cocktails:2};
+ const WALLET_DEFAULTS={coconuts:100,cocktails:2,free_spins:0};
  let ggPlayer=null,ggAuthStatus='loading',ggAuthDiagnostic='Подключаем кошелёк…',ggAuthPromise=null;
  function ggGetWallet(){
-   if(ggPlayer)return {coconuts:Number(ggPlayer.coconuts),cocktails:Number(ggPlayer.cocktails)};
+   if(ggPlayer)return {coconuts:Number(ggPlayer.coconuts),cocktails:Number(ggPlayer.cocktails),free_spins:Number(ggPlayer.free_spins??0)};
    return {...WALLET_DEFAULTS};
  }
  function ggUpdateWalletDisplay(){
@@ -259,7 +260,21 @@ body.motion-off .water-shimmer{display:none!important}
    if(coconutNode)coconutNode.textContent=String(value.coconuts);
    if(cocktailNode)cocktailNode.textContent=String(value.cocktails);
  }
- async function ggCallServer(payload){
+ // Serialize wallet reads and writes across activities, rewards and authentication.
+ let walletQueue=Promise.resolve();
+ function ggCallServer(payload){
+   const run=async()=>{
+     try{return await sendWalletRequest(payload)}
+     catch(error){
+       if(payload.action!=='gacha'||!payload.requestId||!/сеть|не ответил/.test(error.message))throw error;
+       return sendWalletRequest(payload); // same requestId, no new purchase
+     }
+   };
+   const reply=walletQueue.then(run);
+   walletQueue=reply.catch(()=>{});
+   return reply;
+ }
+ async function sendWalletRequest(payload){
    if(localGame){
      const read=()=>localRewards(payload.taskKey);
      return navigator.locks ? navigator.locks.request('gg-local-rewards',read) : read();
@@ -286,7 +301,7 @@ body.motion-off .water-shimmer{display:none!important}
    }finally{clearTimeout(timer)}
  }
  async function ggAuthenticate(force=false){
-   if(ggAuthPromise&&!force)return ggAuthPromise;
+   if(ggAuthPromise && (!force || ggAuthStatus==='loading'))return ggAuthPromise;
    ggAuthPromise=(async()=>{
      const tgApp=window.Telegram?.WebApp;
      const initData=tgApp?.initData;
@@ -657,13 +672,7 @@ body.motion-off .water-shimmer{display:none!important}
    lobby.inert = true;
  }
  function dailyTasksForDisplay(state){
-   const tasks=state.tasks||[];
-   if(localGame)return tasks;
-   // Show device-only tasks in empty slots. Keep any genuine server tasks intact.
-   try {
-     const demo=localRewards().daily.tasks.filter(t=>t.key!=='login' && !tasks.some(server=>server.key===t.key));
-     return tasks.concat(demo.map(t=>({...t,demo:true})));
-   }catch{return tasks}
+   return state?.tasks||[];
  }
  function rewardMarker(state){
    if(!state) return;
@@ -691,7 +700,7 @@ body.motion-off .water-shimmer{display:none!important}
  ];
  const localGame=['localhost','127.0.0.1','[::1]'].includes(location.hostname) && !tg?.initData;
  // Demo-only. A single write commits the card, wallet and daily task together.
- function localRewards(taskKey,action='view',deck=[]){
+ function localRewards(taskKey,action='view',deck=[],args={}){
    const now=new Date();
    const today=Date.UTC(now.getFullYear(),now.getMonth(),now.getDate())/86400000;
    const weekday=now.getDay()||7;
@@ -707,6 +716,9 @@ body.motion-off .water-shimmer{display:none!important}
    }
    const player=saved.player;
    const cards=saved.moonCards ??= {};
+   const order=saved.order??=Object.keys(cards).map(Number);
+   const social=cardMarket(saved,action,args);
+   for(const i of Object.keys(cards).map(Number))if(!order.includes(i))order.push(i);
    const price=10;
    let draw=null;
    if(action==='test'){
@@ -754,6 +766,7 @@ body.motion-off .water-shimmer{display:none!important}
        let pick=Math.random()*100;
        const index=deck.findIndex(([,weight])=>(pick-=weight)<0);
        if(index<0)throw new Error('Не удалось выбрать карту');
+       if(!order.includes(index))order.push(index);
        cards[index]=(cards[index]||0)+1;
        return {index,copies:cards[index]};
      });
@@ -778,27 +791,68 @@ body.motion-off .water-shimmer{display:none!important}
    }
    if(localGame || taskKey || action!=='view')localStorage.setItem(key,JSON.stringify(saved));
    return {player,amount,currency,draw,
-     hub:{player,cards,count:Object.keys(cards).length,price,redeemed:!!saved.testCode,
+     hub:{player,cards,order,social,count:Object.keys(cards).length,price,redeemed:!!saved.testCode,
        tickets:player.free_spins,limit,remaining:limit-saved.purchased,duplicates:duplicates()},
      daily:{weekday,streak:saved.streak,
        weekly_claims:saved.weekly.map(date=>({day:date-monday+1})),
        tasks:tasks.map(t=>({...t,claimed:saved[t.key]===today}))
      }};
  }
- async function transact(action,deck){
-   const run=()=>localRewards(null,action,deck);
-   const result=await (navigator.locks?navigator.locks.request('gg-local-rewards',run):run());
-   // The demo wallet must never replace a Telegram account balance.
-   if(localGame){
+ let testRedeemed=false;
+ function syncWallet(result){
+   if(result.player){
      ggPlayer=result.player;
-     ggDailyState=result.daily;
+     ggAuthStatus='authenticated';
      ggUpdateWalletDisplay();
-     rewardMarker(result.daily);
-   }else if(ggDailyState)rewardMarker(ggDailyState);
+   }
+   if(result.daily){
+     ggDailyState=result.daily;
+     rewardMarker(ggDailyState);
+   }
+ }
+ async function transact(action,deck,args={}){
+   if(localGame){
+     const run=()=>localRewards(null,action,deck,args);
+     const result=await (navigator.locks?navigator.locks.request('gg-local-rewards',run):run());
+     syncWallet(result);
+     return result;
+   }
+   if(ggAuthStatus!=='authenticated'&&!await ggAuthenticate(true))throw new Error(ggAuthDiagnostic||'Открой Mini App через Telegram.');
+   let promo;
+   if(action==='test'){
+     promo=await ggCallServer({action:'redeem_promo',code:'TEST'});
+     testRedeemed=true;
+     syncWallet(promo);
+     action='view';
+   }
+   const payload={action:'gacha',gachaAction:action,requestId:crypto.randomUUID()};
+   if(Object.keys(args).length)payload.params=args;
+   let result;
+   try{result=await ggCallServer(payload)}
+   catch(error){
+     if(promo)throw Object.assign(new Error('TEST активирован. Обнови активности для сверки баланса.'),{promo});
+     throw error;
+   }
+   const hub=result.hub;
+   const player=result.player??hub?.player;
+   const tickets=player?.free_spins??hub?.tickets;
+   const countOK=n=>n!=null&&Number.isSafeInteger(Number(n))&&Number(n)>=0;
+   if(!hub?.cards||!player||![player.coconuts,player.cocktails,tickets,hub.count,hub.price,hub.limit,hub.remaining,hub.duplicates,...Object.values(hub.cards)].every(countOK)){
+     if(promo)throw Object.assign(new Error('TEST активирован. Обнови активности для сверки баланса.'),{promo});
+     throw new Error('Не удалось сверить баланс Gacha. Обнови активности.');
+   }
+   result.player={...player,free_spins:Number(tickets),coconuts:Number(player.coconuts),cocktails:Number(player.cocktails)};
+   result.hub={...hub,player:result.player,tickets:Number(tickets),redeemed:!!hub.redeemed||testRedeemed};
+   syncWallet(result);
+   if(action==='spin'||action==='spin10'){
+     if(!Array.isArray(result.draw)||result.draw.length!==(action==='spin'?1:10)||result.draw.some(c=>!Number.isInteger(c.index)||!deck[c.index]||!Number.isInteger(c.copies))){
+       throw new Error('Проверь коллекцию. Сервер не вернул все карты призыва.');
+     }
+   }
    return result;
  }
  const activities=createActivities({title,copy,extra,open:showSheet,close:closeSheet,transact,
-   notify:toast,sound:ggPromoRewardSound,motion:()=>prefs.animations,
+   notify:toast,sound:ggPromoRewardSound,motion:()=>prefs.animations,demo:localGame,
    read:()=>{selectStory(stories.find(s=>s.id==='silence'));readPage(Math.max(0,bookmark))}});
  ggUpdateWalletDisplay();
  ggAuthenticate();
@@ -838,7 +892,7 @@ body.motion-off .water-shimmer{display:none!important}
        const st=tasks.find(x=>x.key===t.key)||{};
        const done=!!st.completed,got=!!st.claimed;
        const available=done&&!got;
-       const go=!done && (localGame || st.demo) && (t.key==='collection'?'album':t.key==='gacha'?'draw':'');
+       const go=!done && (t.key==='collection'?'album':t.key==='gacha'?'draw':'');
        const status=go?'Перейти':got?'Получено':done?'Забрать':t.key==='login'?'Проверяем вход':'Скоро';
        return `<article class="gg-daily-task ${got?'is-claimed':''} ${done?'is-done':''}">
         <div class="gg-daily-task-art"><img src="assets/${t.icon}" alt=""></div>
@@ -887,15 +941,6 @@ body.motion-off .water-shimmer{display:none!important}
   }
   if(button)button.disabled=true;
   try{
-   if(!localGame && dailyTasksForDisplay(ggDailyState).some(t=>t.key===taskKey && t.demo)){
-     const run=()=>localRewards(taskKey);
-     const demo=await (navigator.locks?navigator.locks.request('gg-local-rewards',run):run());
-     rewardMarker(ggDailyState);
-     if(extra.contains(button))ggRenderDaily();
-     toast('Демобаланс гачи +'+demo.amount);
-     ggPromoRewardSound();
-     return;
-   }
    const result=await ggCallServer({action:'daily_claim',taskKey});
    if(result.player){ggPlayer=result.player;ggAuthStatus='authenticated';ggUpdateWalletDisplay()}
    if(localGame)ggDailyState=result.daily;
@@ -1022,9 +1067,9 @@ body.motion-off .water-shimmer{display:none!important}
     const input=document.getElementById('promoCodeInput');
     const code=(input?.value||'').trim().toUpperCase();
     if(!code){toast('Сначала введи промокод.');input?.focus();return}
+    if(code==='TEST')return activities.visit('events','test');
     if(localGame){
-      if(code!=='TEST')return toast('В демоверсии доступен код TEST');
-      return activities.visit('events','test');
+      return toast('В демоверсии доступен код TEST');
     }
     promoEnter.disabled=true;promoEnter.textContent='ПРОВЕРЯЕМ…';
     (async()=>{

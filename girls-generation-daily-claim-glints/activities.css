@@ -300,3 +300,159 @@
 .hub-top>span:first-child {font-size:4.15cqw;white-space:nowrap}
 .demo-label {color:var(--accent);font-size:2.8cqw}
 .draw-area .demo-caption {display:block;margin-top:5px;font-size:3cqw}
+
+/* Collection and card actions */
+.event-hub [hidden]{display:none!important}
+.album-line,.filters,.card-options{display:flex;align-items:center;justify-content:space-between;gap:1.2cqw}
+.album-line{padding:0 1cqw 2cqh;color:#f1d2d3;font-size:clamp(13px,3.55cqw,17px)}
+.event-hub select,.event-hub input,.filters button,.card-options button,.listing button,.shatter{
+  color:#ffdfdc;background:#2c1424;border:1px solid #ecb4bb66;border-radius:15px;
+  min-height:40px;padding:5px 9px;font:inherit
+}
+.filters{margin:0 auto 2cqh}
+.filters button{min-width:0;flex:1 0 auto;padding:0 1.1cqw;min-height:40px;border-radius:22px;font:italic clamp(13px,3.6cqw,18px) Georgia}
+.filters button[aria-pressed=true]{background:linear-gradient(#833a59,#491b32);box-shadow:inset 0 0 9px #ffa6bf88;border-color:#ffc4ba}
+.album-area .moon-grid{margin:2cqh 0;width:100%;gap:3.6cqw 2.7cqw}
+.moon-grid .card-sample small{font-size:3.3cqw;color:#ffda99;padding:2px 6px}
+.card-sample b{position:absolute;right:4%;top:4%;background:#230c1fe8;border:1px solid #edb2a1;border-radius:14px;padding:3px 6px;color:#ffe1cb;font:600 12px Arial}
+.card-sample:not(.owned) .moon-card,.friend-grid .unowned{filter:grayscale(.85);opacity:.5}
+.prize-view .dismiss-prize{z-index:3}
+.prize-view .event-tile{padding:14px}
+.prize-view .return-card{margin:0 auto;padding:0 20px;min-height:38px}
+.prize-view .moon-card{width:min(65%,27dvh);margin-bottom:10px}
+.prize-view .prize-track article p{margin:8px auto}
+.prize-view .prize-pager{margin:0}
+.card-options{margin:10px 0 0;flex-wrap:wrap}
+.card-options button{flex:1 0 auto}
+.offer-dialog form{display:grid;justify-items:center;gap:11px}
+.offer-dialog .moon-card{width:min(29%,14dvh);margin:0}
+.offer-dialog label,.offer-dialog select,.offer-dialog input{display:block;width:100%;font-size:16px}
+.offer-dialog label{display:grid;gap:6px;color:#fbd8ce}
+.offer-dialog output:empty{display:none}
+.offer-dialog output{color:#ffbfa2}
+.offer-dialog button.rose-action{margin:0}
+.offer-dialog p{margin:0;font:16px/1.35 Georgia}
+.offer-dialog strong,.trade .friend-name{font:italic 6cqw Georgia}
+.trade .listing{display:grid;grid-template-columns:16cqw 1fr auto;align-items:center;padding:3cqw;gap:3cqw;margin:1.5cqh 0}
+.listing b,.listing small{display:block;text-align:left}
+.listing b{font:italic 5cqw Georgia}
+.trade small{color:#ecbfc8;line-height:1.5;font-size:clamp(12px,3.2cqw,16px)}
+.listing .face{display:grid;place-items:center;aspect-ratio:1;border:1px solid #f7c4a4;border-radius:50%;font:italic 8cqw Georgia;background:radial-gradient(#9c5162,#381429);box-shadow:inset 0 0 0 3px #371021}
+.listing .amount{justify-content:center}
+.listing .demo-buy{font-size:12px;margin-top:4px;min-height:34px}
+.trade details{margin-top:3cqh}
+.friend-grid{display:grid;grid-template-columns:repeat(3,1fr);gap:2cqw}
+.friend-grid button,.full-card{padding:0;background:none;border:none}
+.friend-grid button{position:relative}
+.friend-grid small{position:absolute;bottom:3%;left:50%;translate:-50%;background:#1c091ced;border-radius:15px;padding:3px 10px}
+.trade p{font-size:15px;line-height:1.35}
+.friend-name{display:block}
+.event-hub button:disabled:not([data-prize]){opacity:.52}
+
+/* One banner for both quantities, a full-height stage for the draw. */
+.summons{position:relative;gap:0;isolation:isolate;border:1px solid #f2b8ae;border-radius:6cqw;outline:1px solid #ffd1bc80;outline-offset:-5px;
+  background:radial-gradient(ellipse at 50% 140%,#aa4a69,transparent 58%),linear-gradient(#673048,#351425 46%,#63243e);
+  box-shadow:inset 0 0 18px #ff8eaf91,0 0 15px #e7768b35;overflow:visible}
+.summons button{border:0;outline:none;background:none;box-shadow:none;height:clamp(80px,11cqh,105px)}
+.summons button:before{display:none}
+.summons:before,.summons:after{content:"";position:absolute;left:50%;top:13%;height:74%;width:1px;background:linear-gradient(transparent,#f9c5b2,transparent);pointer-events:none}
+.summons:after{content:"✧";width:auto;height:auto;translate:-50% -50%;top:50%;font:7cqw Georgia;color:#ffdfc8;text-shadow:0 0 7px #ff97b2;background:#492033;border-radius:50%;line-height:.96}
+.summons button:active{background:#ffcad71f}
+.full-card{width:100%;display:block}
+.sheet:has(.ceremony){background:radial-gradient(ellipse at 50% 38%,#98395b44,transparent 60%),linear-gradient(#190819cc,#1c0718a1,#190718ed),url(assets/palace.jpg) center/cover}
+.ceremony .draw-area{display:flex;flex-direction:column;align-items:stretch}
+.ceremony .prize{min-height:max(54cqh,78cqw);flex:1;gap:1.5cqh;isolation:isolate}
+.ceremony .single-card{width:min(58cqw,26cqh);margin:1cqh auto}
+.ceremony .summons{margin:.5cqh 0 1.6cqh}
+.ceremony .to-album{align-self:center}
+.ceremony .ten{gap:4cqw 1.35cqw}
+.ceremony .prize:before{content:"";position:absolute;inset:0;z-index:-1;background:repeating-conic-gradient(from 25deg,#f9aac840 0deg,transparent 6deg 18deg);mask-image:radial-gradient(ellipse,#0008,transparent 70%);animation:halo 22s linear infinite;pointer-events:none}
+@keyframes halo{to{transform:rotate(360deg)}}
+.ceremony .prize .shatter{font-size:14px;padding:9px 16px;margin-top:4px}
+.ceremony .reveal .shatter{animation:name-card .35s 1.15s both}
+/* Nyx catches the star at paw height, then sends it into the deck. */
+.sheet:has(.summoning){overflow:hidden!important}
+#app .summoning{
+  position:absolute;inset:0;z-index:10;width:100%;height:100%;padding:0;border:0;overflow:hidden;
+  color:#ffe5cf;scale:1;filter:none;isolation:isolate;touch-action:manipulation;
+  background:radial-gradient(ellipse at 50% 48%,#ac59807a,#240d22bf 52%,#100613f7 92%),
+    linear-gradient(#1b081a91,#360d29c4),url(assets/palace.jpg) center/cover;
+  animation:sky-enter .18s ease-out both;
+}
+.summoning>span{position:absolute;left:50%;top:48%;translate:-50% -50%;pointer-events:none}
+.summoning .sky-caption{top:auto;bottom:max(4%,env(safe-area-inset-bottom));font:italic 16px Georgia;letter-spacing:.04em}
+.sky-clock{width:93cqw;aspect-ratio:1;animation:sky-arrive .7s ease-out both}
+.sky-clock svg{width:100%;height:100%;opacity:.83;animation:sky-rotate 32s linear infinite}
+.sky-fan,.sky-magic{width:0;height:0}
+.sky-fan i{
+  position:absolute;left:-12cqw;top:-40cqw;width:24cqw;aspect-ratio:2/3;border-radius:6%;
+  background:url(assets/star-back.svg) center/cover;transform-origin:50% 90%;
+  box-shadow:0 0 0 1px #ffdea9,0 0 12px #ff94bc91,0 6px 16px #25091d;
+  animation:sky-deal .76s cubic-bezier(.15,.83,.3,1.05) .46s both;
+}
+.sky-guide{width:51cqw;aspect-ratio:284/230;animation:sky-catch 1.45s ease-in-out both}
+.sky-guide .nyx{width:100%;inset:0;filter:drop-shadow(0 0 9px #ff9acf99)}
+.sky-magic i{
+  position:absolute;left:0;top:0;width:var(--size);aspect-ratio:1;translate:-50% -50%;
+  background:#fffce5;clip-path:polygon(50% 0,60% 35%,82% 18%,66% 40%,100% 50%,66% 60%,82% 82%,60% 66%,50% 100%,40% 66%,18% 82%,34% 60%,0 50%,34% 40%,18% 18%,40% 35%);
+  animation:sky-throw 1.45s var(--lag) both;
+}
+.sky-magic{filter:drop-shadow(0 0 4px #ffedb2) drop-shadow(0 0 9px #ff9777)}
+.sky-magic b{position:absolute;opacity:0;font:5cqw Georgia;color:#fff4d9;translate:-50% calc(-50% - 22cqw)}
+.summoning:after{content:"";position:absolute;left:50%;top:calc(48% - 22cqw);translate:-50% -50%;width:115cqw;aspect-ratio:1;
+  background:radial-gradient(circle,#fff6d8 0%,#ffdec6ba 14%,#f89ab453 38%,transparent 68%);opacity:0}
+.launch .sky-magic b{animation:sky-burst .41s ease-out both}
+.launch:after{animation:sky-light .41s ease-out both}
+.launch .sky-fan{animation:sky-release .41s ease-in both}
+.summoning.waiting .sky-caption{display:none}
+.summoning.waiting .sky-magic,.summoning.waiting .sky-fan{opacity:0}
+@keyframes sky-enter{from{opacity:0}}
+@keyframes sky-arrive{from{opacity:0;transform:scale(.4) rotate(-35deg)}}
+@keyframes sky-rotate{to{transform:rotate(360deg)}}
+@keyframes sky-catch{
+  0%{opacity:0;transform:translate(19cqw,35cqw) scale(.66) rotate(9deg)}
+  23%{opacity:1;transform:translate(-3cqw,9cqw) rotate(-7deg)}
+  42%{transform:translate(-1cqw,13cqw) rotate(-3deg)}
+  55%{transform:translate(0,15cqw) rotate(4deg)}
+  73%{transform:translate(2cqw,6cqw) rotate(9deg)}
+  100%{transform:translateY(14cqw)}
+}
+@keyframes sky-deal{
+  from{opacity:0;transform:translateY(32cqw) scale(.25)}
+  to{opacity:1;transform:translate(var(--x),var(--rise)) rotate(var(--tilt))}
+}
+@keyframes sky-throw{
+  0%{opacity:0;transform:translate(-52cqw,-32cqw) rotate(-90deg) scale(.25)}
+  12%{opacity:1;transform:translate(-38cqw,-22cqw) rotate(-65deg) scale(.75)}
+  26%{transform:translate(-26cqw,8cqw) rotate(-35deg)}
+  40%{transform:translate(-3cqw,21cqw) scale(.88)}
+  55%{transform:translate(0,23cqw) scale(1.13)}
+  68%{transform:translate(21cqw,7cqw) rotate(45deg)}
+  82%{transform:translate(26cqw,-14cqw) rotate(70deg)}
+  100%{transform:translate(0,-22cqw) rotate(90deg) scale(1.36)}
+}
+@keyframes sky-burst{
+  0%{transform:rotate(var(--angle)) translateY(-2cqw) scale(.3);opacity:0}
+  24%{opacity:1}
+  100%{transform:rotate(var(--angle)) translateY(calc(-1 * var(--travel))) scale(.45);opacity:0}
+}
+@keyframes sky-light{0%{opacity:0;scale:.06}60%{opacity:1}100%{opacity:.55;scale:1.55}}
+@keyframes sky-release{0%{transform:scale(1)}30%{transform:scale(.93)}100%{transform:translateY(8cqw) scale(1.44);opacity:0}}
+.rays i:nth-child(even){font-size:3cqw}
+.rays i:nth-child(3n){animation-duration:1.18s}
+@media(max-height:680px){
+  .ceremony .prize{min-height:49cqh}
+  .ceremony .single-card{width:23cqh}
+  .prize-view .moon-card{width:23dvh}
+}
+.trade .friend-name{margin:2cqh 0 0}
+.prize-view .action-slot>small{display:block;margin:8px 0}
+.prize-view .action-slot:has([aria-expanded=true]) .rose-action{display:none}
+.prize-view:has([aria-expanded=true]) .prize-track .moon-card{width:min(55%,20dvh)}
+.prize-view .action-slot:has([aria-expanded=true]) .card-options{margin:6px auto}
+.proposal{margin:12px auto;text-align:center;padding:15px}
+.proposal p{margin:6px auto}
+.proposal button{border:1px solid #ffd1c560;border-radius:20px;min-height:40px;padding:4px 12px;color:#ffe0dc;background:#592139;margin:3px}
+.trade [data-refresh-trade]{display:block;margin:10px auto}
+.prize-view:has(.action-slot>.shatter) .prize-track .moon-card{width:min(55%,20dvh)}
+.prize-view .action-slot>.shatter{margin:4px auto;font-size:14px}
