@@ -82,8 +82,15 @@ function createActivities({title, copy, extra, open, close, transact, notify, re
     return `<div class="draw-area">
       ${result?'':'<div class="hub-kicker">Лунная гавань</div>'}
       ${stage}
-      ${result?'<button class="news-link to-album" data-hub="album">Коллекция →</button>':''}
-      <div class="summons">${[1,10].map(n=>`<button ${state.tickets<n?'data-hub="shop"':'data-pay="'+(n===1?'spin':'spin10')+'"'}>Призыв ×${n}${ticket(n)}${state.tickets<n?'<small>Купить билеты →</small>':''}</button>`).join('')}</div>
+      <div class="summons">
+        ${result?'<span>Призвать снова</span>':''}
+        ${[1,10].map(n=>{
+          const shop=state.tickets<n;
+          const action=shop?'data-hub="shop"':'data-pay="'+(n===1?'spin':'spin10')+'"';
+          if(result)return `<button ${action} aria-label="Призвать снова ×${n}${shop?' · Купить билеты':''}">×${n}</button>`;
+          return `<button ${action}>Призыв ×${n}${ticket(n)}${shop?'<small>Купить билеты →</small>':''}</button>`;
+        }).join('')}
+      </div>
       <details class="odds"><summary>Шансы выпадения</summary>
       ${deck.map(([name,weight])=>`<div><span>${name}</span><b>${weight}%</b></div>`).join('')}
       <p>Каждый день +1 бесплатный билет. Один билет даёт одну карту. Повторы можно обменять на билеты.</p></details></div>`;

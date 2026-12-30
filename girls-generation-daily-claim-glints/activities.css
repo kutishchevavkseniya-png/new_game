@@ -364,7 +364,6 @@
 .ceremony .prize{min-height:max(54cqh,78cqw);flex:1;gap:1.5cqh;isolation:isolate}
 .ceremony .single-card{width:min(58cqw,26cqh);margin:1cqh auto}
 .ceremony .summons{margin:.5cqh 0 1.6cqh}
-.ceremony .to-album{align-self:center}
 .ceremony .ten{gap:4cqw 1.35cqw}
 .ceremony .prize:before{content:"";position:absolute;inset:0;z-index:-1;background:repeating-conic-gradient(from 25deg,#f9aac840 0deg,transparent 6deg 18deg);mask-image:radial-gradient(ellipse,#0008,transparent 70%);animation:halo 22s linear infinite;pointer-events:none}
 @keyframes halo{to{transform:rotate(360deg)}}
@@ -478,3 +477,19 @@
   .friend-panel button {padding:0 8px;font-size:13px}
   .friend-panel input[readonly] {letter-spacing:0}
 }
+/* Keep the summon controls at the foot of the available viewport. */
+.sheet:has(.draw-area){padding-bottom:max(4px,env(safe-area-inset-bottom))}
+.event-hub:has(.draw-area){
+  min-height:calc(100cqh - max(10px,env(safe-area-inset-top)) - max(4px,env(safe-area-inset-bottom)));
+  display:flex;flex-direction:column;
+}
+.event-hub .draw-area{display:flex;flex-direction:column;flex:1}
+.draw-area .altar{flex:1;min-height:max(67cqw,40cqh)}
+.draw-area .summons{flex:none;margin:1.5cqh 0 .7cqh}
+.draw-area .odds{margin-top:0}
+.draw-area .odds summary{padding:11px}
+.ceremony .summons{align-items:center;border-radius:5cqw}
+.ceremony .summons:before,.ceremony .summons:after{display:none}
+.ceremony .summons>span{flex:1;font:italic 5.2cqw Georgia;color:#ffe3dc}
+.ceremony .summons button{width:21cqw;height:clamp(52px,8.2cqh,68px);font-size:5.7cqw}
+.ceremony .summons button:before{display:block;content:"";position:absolute;left:0;translate:none;top:14%;height:72%;width:1px;background:linear-gradient(transparent,#f9c5b2,transparent)}
