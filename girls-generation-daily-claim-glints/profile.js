@@ -75,7 +75,7 @@ export function readingProgress(stories,pageFor,saved){
 
 const face = n => `<span class="rp-face ${n>3?'second':n===0?'brunette':''}" style="--col:${n%4};--row:${n>3?1:0}"></span>`;
 
-export function readerProfile({extra,user,stories,pageFor,decisions,saved,save,escapeHtml:esc,close,read,trade,getPlayer,getFriends}) {
+export function readerProfile({extra,user,stories,pageFor,decisions,saved,save,escapeHtml:esc,close,read,trade,getPlayer,getFriends,getStatus}) {
   const key='reader-profile-v1';
   let data={};
   try {
@@ -155,6 +155,7 @@ export function readerProfile({extra,user,stories,pageFor,decisions,saved,save,e
           <span class="rp-row">${friends.length?friends.slice(0,4).map(f=>`<i class="rp-badge won">${esc(f.name?.[0]||'♡')}</i>`).join(''):'Обмен картами'}</span>
         </button>
       </div>
+      <small data-reader-status>${esc(getStatus())}</small>
       <dialog class="rp-modal" aria-labelledby="rp-dialog-title"></dialog>`;
     updateProfileWallet(root,getPlayer());
     gallery();
@@ -177,7 +178,9 @@ export function readerProfile({extra,user,stories,pageFor,decisions,saved,save,e
     if(focus)d.querySelector(focus)?.focus();
     d.scrollTop=0;
   }
-  function commit(){
+  function commit(changes){
+    // Preserve unedited fields when a cloud load finishes while the editor is open.
+    try{data={...data,...JSON.parse(saved(key)),...changes}}catch{Object.assign(data,changes)}
     save(key,JSON.stringify(data));
     dialog().close();
     paint();
@@ -206,8 +209,11 @@ export function readerProfile({extra,user,stories,pageFor,decisions,saved,save,e
         date.reportValidity();
         return;
       }
-      for(const [field,value] of new FormData(form))data[field]=value.trim();
-      commit();
+      const edits={};
+      for(const [field,value] of new FormData(form)){
+        if(value.trim()!==(data[field]||''))edits[field]=value.trim();
+      }
+      commit(edits);
     };
   }
 
@@ -252,8 +258,7 @@ export function readerProfile({extra,user,stories,pageFor,decisions,saved,save,e
     if('edit' in d)return edit(d.edit);
     if('avatar' in d)return modal('Выбери портрет',`<div class="rp-portraits">${[0,6,7,1,2,3,4,5,...(photo?['tg']:[])].map(n=>`<button data-pick="${n}" aria-label="${n==='tg'?'Фото Telegram':'Портрет '+(n+1)}">${person(n)}</button>`).join('')}</div>`);
     if('pick' in d){
-      data.avatar=d.pick==='tg'?'tg':Number(d.pick);
-      return commit();
+      return commit({avatar:d.pick==='tg'?'tg':Number(d.pick)});
     }
     if('fav' in d){
       if(!favorites.delete(d.fav))favorites.add(d.fav);

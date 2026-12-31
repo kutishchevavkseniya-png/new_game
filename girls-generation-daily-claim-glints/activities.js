@@ -303,7 +303,7 @@ function createActivities({title, copy, extra, open, close, transact, notify, re
       <form data-invite>
         <label for="ggFriendCode">Добавить друга</label>
         <div class="friend-row">
-          <input id="ggFriendCode" name="code" placeholder="Код друга" autocomplete="off" autocapitalize="characters" maxlength="24" spellcheck="false" required>
+          <input id="ggFriendCode" name="code" placeholder="Код или @username" autocomplete="off" autocapitalize="none" maxlength="33" spellcheck="false" required>
           <button type="submit">Отправить</button>
         </div>
         <output role="alert"></output>
@@ -336,7 +336,15 @@ function createActivities({title, copy, extra, open, close, transact, notify, re
   extra.addEventListener('submit',e=>{
     if(!e.target.matches('[data-invite]'))return;
     e.preventDefault();
-    const code=e.target.elements.code.value.replace(/[\s-]/g,'').toUpperCase();
+    const raw=e.target.elements.code.value.trim();
+    if(raw.startsWith('@')){
+      if(!/^@[a-z0-9_]{4,32}$/i.test(raw)){
+        e.target.querySelector('output').textContent='Проверь имя Telegram после @.';
+        return;
+      }
+      return friendAction('requestFriend',{username:raw});
+    }
+    const code=raw.replace(/[\s-]/g,'').toUpperCase();
     const out=e.target.querySelector('output');
     if(!/^[A-F0-9]{12}$/.test(code)){out.textContent='В коде 12 символов — цифры и буквы A–F.';return}
     if(code===state.social.friendCode){out.textContent='Это твой код. Введи код друга.';return}

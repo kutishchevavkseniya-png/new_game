@@ -125,9 +125,9 @@ body.motion-off .water-shimmer{display:none!important}
 
 </style>
 <link rel="stylesheet" href="home.css?v=gallery-2">
-<link rel="stylesheet" href="activities.css?v=13">
-<link rel="stylesheet" href="profile.css?v=3">
-<script src="activities.js?v=13"></script>
+<link rel="stylesheet" href="activities.css?v=14">
+<link rel="stylesheet" href="profile.css?v=4">
+<script src="activities.js?v=14"></script>
 </head>
 <body>
 <main id="app" aria-label="Girls Generation">
@@ -168,7 +168,8 @@ body.motion-off .water-shimmer{display:none!important}
   <div class="toast" id="toast" role="status" aria-live="polite"></div>
 </main>
 <script type="module">
-import {readerProfile,updateProfileWallet,recordReading,expandScene,restoreFinishedStories} from './profile.js?v=3';
+import {readerProfile,updateProfileWallet,recordReading,expandScene,restoreFinishedStories} from './profile.js?v=4';
+import {createReaderSync} from './reader-sync.js?v=1';
 import {cardMarket} from './card-market.js?v=2';
 (()=>{
  const tg=window.Telegram?.WebApp;if(tg){tg.ready();tg.expand();try{tg.setHeaderColor('#38243d');tg.setBackgroundColor('#38243d');tg.disableVerticalSwipes?.()}catch(e){}}
@@ -211,7 +212,8 @@ import {cardMarket} from './card-market.js?v=2';
  const SUPABASE_ANON_KEY='sb_publishable_WLKVrGmqV1IBo7XGkwZDaA_Ujb1KQ7N';
  const AUTH_FUNCTION_URL=SUPABASE_URL+'/functions/v1/swift-worker';
  const WALLET_DEFAULTS={coconuts:100,cocktails:2,free_spins:0};
- let profileFriends=[];
+ let profileFriends=[],readerSync,readerStatus='На устройстве';
+ const readerURL=SUPABASE_URL+'/functions/v1/gg-reader';
  let ggPlayer=null,ggAuthStatus='loading',ggAuthDiagnostic='Подключаем кошелёк…',ggAuthPromise=null;
  function ggGetWallet(){
    if(ggPlayer)return {coconuts:Number(ggPlayer.coconuts),cocktails:Number(ggPlayer.cocktails),free_spins:Number(ggPlayer.free_spins??0)};
@@ -247,17 +249,21 @@ import {cardMarket} from './card-market.js?v=2';
    const controller=new AbortController();
    const timer=setTimeout(()=>controller.abort(),15000);
    try{
-     const response=await fetch(AUTH_FUNCTION_URL,{
+     const byName=payload.gachaAction==='requestFriend'&&payload.params?.username;
+     const body=byName?{action:'invite',username:byName,requestId:payload.requestId}:payload;
+     const response=await fetch(byName?readerURL:AUTH_FUNCTION_URL,{
        method:'POST',mode:'cors',credentials:'omit',cache:'no-store',signal:controller.signal,
        headers:{'Content-Type':'application/json','apikey':SUPABASE_ANON_KEY},
-       body:JSON.stringify({initData:window.Telegram?.WebApp?.initData,...payload})
+       body:JSON.stringify({initData:window.Telegram?.WebApp?.initData,...body})
      });
      const raw=await response.text();let result={};
      try{result=raw?JSON.parse(raw):{}}catch(_){throw new Error('Сервер вернул некорректный ответ (HTTP '+response.status+').')}
      if(!response.ok||!result.success){
+       if(byName&&!result.error)throw new Error('Поиск Telegram недоступен. Введи код друга.');
        const detail=result.details||result.error||result.message||('HTTP '+response.status);
        throw new Error(String(detail).slice(0,220));
      }
+     if(Array.isArray(result.hub?.social?.friends))profileFriends=result.hub.social.friends;
      return result;
    }catch(error){
      if(error?.name==='AbortError')throw new Error('Сервер не ответил за 15 секунд. Проверь подключение и повтори попытку.');
@@ -277,7 +283,7 @@ import {cardMarket} from './card-market.js?v=2';
      ggPlayer=null;ggAuthStatus='loading';ggAuthDiagnostic='Проверяем Telegram и загружаем баланс…';ggUpdateWalletDisplay();
      try{
        const result=await ggCallServer({});
-       profileFriends=result.hub?.social?.friends||[];
+       readerSync?.start();
        ggDailyState=result.daily;rewardMarker(result.daily);ggPlayer=result.player;ggAuthStatus='authenticated';ggAuthDiagnostic='Кошелёк синхронизирован с сервером.';ggUpdateWalletDisplay();
        if(wrap.classList.contains('open')&&(title.textContent==='Кокосики'||title.textContent==='Коктейли'))renderCurrency(title.textContent==='Кокосики'?'coconuts':'cocktails');
        return true;
@@ -325,7 +331,7 @@ import {cardMarket} from './card-market.js?v=2';
 
  function renderProfile(){
    readerProfile({extra,user:tg?.initDataUnsafe?.user,stories,pageFor,decisions,saved,save,escapeHtml,
-     close:closeSheet,getPlayer:()=>ggPlayer,getFriends:()=>profileFriends,
+     close:closeSheet,getPlayer:()=>ggPlayer,getFriends:()=>profileFriends,getStatus:()=>readerStatus,
      read:item=>{selectStory(item);readPage(Math.max(0,bookmark))},
      trade:()=>activities.visit('trade')});
  }
@@ -384,8 +390,15 @@ import {cardMarket} from './card-market.js?v=2';
  const saved = key => {
    try { return localStorage.getItem(storageKey(key)); } catch { return null; }
  };
- function save(key, value){
-   try { localStorage.setItem(storageKey(key), String(value)); } catch {}
+ function writeLocal(key,value){
+   localStorage.setItem(storageKey(key),String(value));
+ }
+ function save(key,value){
+   try{
+     const previous=saved(key);
+     writeLocal(key,value);
+     readerSync?.changed(key,previous);
+   }catch{}
  }
  const progressKey = item => item.id==='silence' ? 'silence-diary-v1' : item.id;
  const initial = new URLSearchParams(location.search).get('story');
@@ -469,7 +482,9 @@ import {cardMarket} from './card-market.js?v=2';
    settling=animation;
    animation.onfinish=()=>{if(settling===animation)settling=null};
  }
+ let storySelected=false;
  function selectStory(item,offset=0){
+   storySelected=true;
    if(!item)return;
    const delta=slotFor(stories.indexOf(item));
    story=item;
@@ -562,6 +577,7 @@ import {cardMarket} from './card-market.js?v=2';
    }).join('')+'</div>';
  }
  function readPage(page){
+   storySelected=true;
    bookmark = page;
    if(story.choices) for(const key of Object.keys(decisions)){
      if(Number(key)>=page){delete decisions[key];save('diary-choice-'+key,0)}
@@ -809,6 +825,53 @@ import {cardMarket} from './card-market.js?v=2';
  const activities=createActivities({title,copy,extra,open:showSheet,close:closeSheet,transact,
    notify:toast,sound:ggPromoRewardSound,motion:()=>prefs.animations,demo:localGame,
    read:()=>{selectStory(stories.find(s=>s.id==='silence'));readPage(Math.max(0,bookmark))}});
+ if(!localGame&&tg?.initData&&userSuffix){
+   readerSync=createReaderSync({
+     saved,write:writeLocal,
+     async request(payload){
+       const controller=new AbortController();
+       const timer=setTimeout(()=>controller.abort(),15000);
+       try{
+         const res=await fetch(readerURL,{
+           method:'POST',credentials:'omit',cache:'no-store',keepalive:true,signal:controller.signal,
+           headers:{apikey:SUPABASE_ANON_KEY,'Content-Type':'application/json'},
+           body:JSON.stringify({...payload,initData:tg.initData})
+         });
+         const result=await res.json();
+         if(!res.ok||!result.success||!result.state)throw new Error('reader sync');
+         return result;
+       }finally{clearTimeout(timer)}
+     },
+     status(value){
+       readerStatus=value;
+       const out=extra.querySelector('[data-reader-status]');
+       if(out)out.textContent=value;
+     },
+     refresh(friends){
+       if(Array.isArray(friends))profileFriends=friends;
+       if(!storySelected&&!initial&&!drag){
+         story=stories.find(s=>s.id===saved('lastRead')&&pageFor(s)>=0)||story;
+       }
+       for(const page of [1,4]){
+         const value=Number(saved('diary-choice-'+page));
+         if(Math.abs(value)===1)decisions[page]=value;
+         else delete decisions[page];
+       }
+       bookmark=pageFor(story);
+       refreshFeature();
+       if(!wrap.classList.contains('open'))return;
+       if(extra.querySelector('.covers'))renderNovels();
+       const root=extra.querySelector('.reader-profile');
+       if(!root)return;
+       const dialog=root.querySelector('dialog[open]');
+       if(dialog)dialog.addEventListener('close',()=>{if(root.isConnected)renderProfile()},{once:true});
+       else renderProfile();
+     }
+   });
+   window.addEventListener('online',readerSync.flush);
+   window.addEventListener('pagehide',readerSync.flush);
+   document.addEventListener('visibilitychange',readerSync.flush);
+ }
  ggUpdateWalletDisplay();
  ggAuthenticate();
 

@@ -461,7 +461,7 @@
 .friend-panel label {font:italic 21px/1.2 Georgia,serif;color:#ffebe4}
 .friend-panel form {margin-top:5px;border-top:1px solid #efb5b839;padding-top:13px;display:grid;gap:8px}
 .friend-panel .friend-row {display:flex;align-items:center;gap:8px}
-.friend-panel input {min-width:0;width:100%;height:44px;background:#1f0f1bb3;color:#ffefe8;caret-color:#ffc1cd;border:1px solid #d895a580;border-radius:12px;padding:0 10px;font:16px/1.2 monospace;text-transform:uppercase;user-select:text;-webkit-user-select:text}
+.friend-panel input {min-width:0;width:100%;height:44px;background:#1f0f1bb3;color:#ffefe8;caret-color:#ffc1cd;border:1px solid #d895a580;border-radius:12px;padding:0 10px;font:16px/1.2 monospace;user-select:text;-webkit-user-select:text}
 .friend-panel input:focus-visible {outline:2px solid #ffbac9;outline-offset:1px}
 .friend-panel input::placeholder {text-transform:none;color:#ddb6c4;font:15px Arial,sans-serif}
 .friend-panel input[readonly] {background:transparent;padding:0 2px;border-color:transparent;letter-spacing:.05em;color:#ffdbbe}

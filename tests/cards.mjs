@@ -77,3 +77,26 @@ await assert.rejects(ctx.transact('test',[]),/TEST активирован/);
 assert.equal(ctx.ggPlayer.coconuts,140);
 assert.equal(calls.filter(p=>p.code==='TEST').length,1);
 console.log('OK: wallet, limits, retries, promo, draws, collection, gifts, swaps, listing lifecycle and last-copy protection');
+
+// A username gets resolved on the server. Existing codes go straight to swift-worker.
+const requests=[];
+const routing={
+  localGame:false,window:{Telegram:{WebApp:{initData:'signed'}}},
+  AUTH_FUNCTION_URL:'wallet',readerURL:'reader',SUPABASE_ANON_KEY:'publishable',
+  AbortController,setTimeout,clearTimeout,profileFriends:[],
+  async fetch(url,options){
+    requests.push([url,JSON.parse(options.body)]);
+    return Response.json({success:true,hub:{social:{friends:[{name:'Лера'}]}}});
+  }
+};
+runInNewContext(slice(' async function sendWalletRequest',' async function ggAuthenticate'),routing);
+const base={action:'gacha',gachaAction:'requestFriend',requestId:crypto.randomUUID()};
+const codeRequest={...base,params:{code:'ABCD01234567'}};
+await routing.sendWalletRequest(codeRequest);
+await routing.sendWalletRequest({...base,params:{username:'@Alice'}});
+assert.deepEqual(requests,[
+  ['wallet',{initData:'signed',...codeRequest}],
+  ['reader',{initData:'signed',action:'invite',username:'@Alice',requestId:base.requestId}]
+]);
+assert.equal(routing.profileFriends[0].name,'Лера');
+console.log('OK: existing friend code and Telegram username requests');

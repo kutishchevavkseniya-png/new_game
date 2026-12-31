@@ -17,3 +17,16 @@ python3 -m http.server 8000 --bind 127.0.0.1
 - [index.html](index.html) в корне перенаправляет на страницу игры.
 - [Страница игры](girls-generation-daily-claim-glints/index.html) содержит разметку, стили и игровую логику.
 - [assets](girls-generation-daily-claim-glints/assets/) содержит фон виллы и иллюстрации заданий.
+
+## Supabase и профиль читателя
+
+[Подключение профиля и заявок по Telegram](supabase/README.md) дополняет [существующую Gacha](GACHA.md).
+
+Локальные проверки с Node.js 24 выполняются из корня проекта. Для последнего теста нужен пакет `@electric-sql/pglite` версии 0.6.4. Тест создаёт базу в памяти и не подключается к рабочему Supabase.
+
+```sh
+node tests/cards.mjs
+node tests/profile.mjs
+npm install --no-save --no-package-lock @electric-sql/pglite@0.6.4
+node tests/reader-db.mjs
+```
