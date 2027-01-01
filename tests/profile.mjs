@@ -1,5 +1,5 @@
 import assert from 'node:assert/strict';
-import {recordReading,readingProgress,restoreFinishedStories} from '../girls-generation-daily-claim-glints/profile.js';
+import {recordReading,readingProgress,restoreFinishedStories,routeProgress} from '../girls-generation-daily-claim-glints/profile.js';
 
 const stories = [
   {id:'harbor', pages:Array(5)},
@@ -58,3 +58,12 @@ assert.equal(progress().count,4);
 migrate();
 assert.equal(progress().xp,700);
 console.log('OK: scene thresholds, old bookmarks, completion, replay and XP');
+
+// A real route only counts matching story decisions, never the number of favorites.
+const routes=[{id:'silence',relationships:{'Тео':{1:1,4:-1},'Адам':{4:1}}}];
+assert.equal(routeProgress('Тео',stories,{silence:{1:1}}).percent,0);
+assert.deepEqual(routeProgress('Тео',routes,{silence:{1:1,4:1}}),{earned:1,total:2,percent:50});
+assert.equal(routeProgress('Адам',routes,{silence:{1:1,4:1}}).percent,100);
+assert.equal(routeProgress('Тео',routes,{silence:{1:1,4:-1}}).percent,100);
+assert.equal(routeProgress('Тео',routes,{harbor:{1:1,4:-1}}).percent,0);
+console.log('OK: character percentages scoped to authored choices in each story');

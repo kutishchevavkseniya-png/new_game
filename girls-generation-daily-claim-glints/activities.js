@@ -1,5 +1,5 @@
 // Telegram uses the shared server wallet. Local previews use the demo wallet.
-function createActivities({title, copy, extra, open, close, transact, notify, read, sound, motion, demo}) {
+function createActivities({title, copy, extra, open, close, transact, notify, read, sound, motion, demo, profile}) {
   const deck = [
     ['Письмо из завтра', 30, 'На конверте твой почерк. Внутри — билет на паром, который уже ушёл.'],
     ['Ключ от прилива', 10, 'Замок видно лишь в отражении. Поверни ключ, когда погаснут фонари.'],
@@ -8,7 +8,7 @@ function createActivities({title, copy, extra, open, close, transact, notify, re
     ['Без четверти', 10, 'Стрелки остановились в тот самый миг, когда тебя окликнули на лестнице.'],
     ['Венец гавани', 5, 'Последняя жемчужина хранит голос того, кто ждёт тебя по ту сторону воды.']
   ];
-  const tabs={home:'Активности',events:'События',draw:'Gacha',shop:'Магазин',trade:'Обмен',album:'Коллекция'};
+  const tabs={home:'Активности',events:'События',draw:'Gacha',shop:'Магазин',trade:'Обмен',friends:'Друзья',profile:'Профиль',album:'Коллекция'};
   const rarity=i=>deck[i][1]===5?'Легендарная':deck[i][1]===10?'Эпическая':deck[i][1]===15?'Редкая':'Обычная';
   const picture=i=>`<span aria-hidden="true" class="moon-card" style="--cx:${i%3*50}%;--cy:${Math.floor(i/3)*100}%"></span>`;
   const money=(kind,n)=>`<span class="amount"><i class="medal ${kind}" aria-label="${kind==='coin'?'Кокосики':'Коктейли'}"></i>${n}</span>`;
@@ -284,7 +284,8 @@ function createActivities({title, copy, extra, open, close, transact, notify, re
       </div><button class="rose-action" data-hub="draw">К призыву →</button>
       <button class="news-link" data-hub="trade">Обмен →</button></div>`;
   }
-  function friendPanel(){
+  let friendView='list';
+  function friendPanel(part='all'){
     const social=state.social;
     if(demo||!social?.friendCode)return '';
     const invitations=(social.friendRequests||[]).map((invite,j)=>`
@@ -293,7 +294,8 @@ function createActivities({title, copy, extra, open, close, transact, notify, re
         <div>${invite.outgoing?'':'<button data-confirm-friend="'+j+'">Принять</button>'}
         <button data-decline-friend="${j}">${invite.outgoing?'Отозвать':'Отклонить'}</button></div>
       </div>`).join('');
-    return invitations+`<div class="event-tile friend-panel">
+    if(part==='requests')return invitations||'<p>Заявок пока нет</p>';
+    return (part==='all'?invitations:'')+`<div class="event-tile friend-panel">
       <label for="ggMyCode">Мой код дружбы</label>
       <div class="friend-row">
         <input id="ggMyCode" readonly value="${esc(social.friendCode)}" spellcheck="false">
@@ -321,6 +323,7 @@ function createActivities({title, copy, extra, open, close, transact, notify, re
       if(id!==request)return;
       state=data.hub;
       peer=-1;
+      friendView=action==='requestFriend'?'requests':'list';
       render();
       notify(({requestFriend:'Заявка отправлена',acceptFriend:'Теперь вы друзья',rejectFriend:'Заявка закрыта',removeFriend:'Друг удалён'})[action]);
     }catch(error){
@@ -382,6 +385,28 @@ function createActivities({title, copy, extra, open, close, transact, notify, re
     };
     dialog.showModal();
   }
+  function friendsMenu(list,swaps){
+    const social=state.social;
+    const canInvite=!demo&&social?.friendCode;
+    const n=social?.friendRequests?.length||0;
+    const tabs=[['list','Друзья · '+friends().length],['requests','Заявки'+(n?' · '+n:'')],['add','Добавить']];
+    const content=friendView==='list'?list+swaps:
+      canInvite?friendPanel(friendView):
+      `<p>${demo?'Добавление друзей доступно в Telegram.':'Сервис заявок пока недоступен.'}</p>`;
+    return `<div class="friend-menu">
+      <div class="filters">${tabs.map(([k,label])=>`<button data-friend-view="${k}" aria-pressed="${friendView===k}">${label}</button>`).join('')}</div>
+      ${demo?'<small>Локальные тестовые профили</small>':''}
+      ${friendView==='list'&&friends().length?'<label class="friend-search">Поиск по имени<input type="search" placeholder="Найти друга" autocomplete="off"></label><p hidden data-no-match>Никого не нашли</p>':''}
+      ${content}<button class="news-link" data-refresh-trade>Обновить ↻</button>
+    </div>`;
+  }
+  extra.addEventListener('input',e=>{
+    if(!e.target.matches('.friend-search input'))return;
+    const query=e.target.value.toLocaleLowerCase().trim();
+    const rows=[...extra.querySelectorAll('[data-friend]')];
+    for(const row of rows)row.hidden=!row.querySelector('b').textContent.toLocaleLowerCase().includes(query);
+    extra.querySelector('[data-no-match]').hidden=rows.some(row=>!row.hidden);
+  });
   function trade(){
     const f=friends()[peer];
     const nav=`<div class="filters"><button data-section="friends" aria-pressed="${section==='friends'}">С друзьями</button><button data-section="market" aria-pressed="${section==='market'}">Биржа</button></div>`;
@@ -412,6 +437,7 @@ function createActivities({title, copy, extra, open, close, transact, notify, re
       <p>${deck[s.outgoing?s.card:s.want][0]} → ${deck[s.outgoing?s.want:s.card][0]}</p>
       ${!s.outgoing||demo?`<button data-accept="${j}">${s.outgoing?'Принять за тестового друга':'Принять'}</button>`:''}
       <button data-reject="${j}">${s.outgoing?'Отозвать':'Отклонить'}</button></div>`).join('');
+    if(current.tab==='friends')return `<div class="album-area trade">${f?body:friendsMenu(body,requests)}</div>`;
     if(section==='friends')body=requests+(!f?friendPanel():'')+body;
     return `<div class="album-area trade">${nav}${demo?'<small>Локальные тестовые профили</small>':''}${body}
       <button class="news-link" data-refresh-trade>Обновить ↻</button>
@@ -491,7 +517,7 @@ function createActivities({title, copy, extra, open, close, transact, notify, re
   }
   function topLine(){
     const tab=current.tab,game=!['home','events'].includes(tab);
-    const prev=tab==='trade'&&peer>=0?'trade':trail.at(-1)?.tab||'home';
+    const prev=['friends','trade'].includes(tab)&&peer>=0?tab:tab==='friends'?(friendView==='list'?'profile':'friends'):trail.at(-1)?.tab||'home';
     const back=tab==='home'?'<span>Girls Generation ✦</span>':`<button data-back>← ${prev==='draw'?'Gacha':tabs[prev]}</button>`;
     return back+(game?ticket(state.tickets):'')+money('coin',Number(state.player.coconuts))+(game?'':money('drink',Number(state.player.cocktails)));
   }
@@ -501,7 +527,7 @@ function createActivities({title, copy, extra, open, close, transact, notify, re
     title.textContent=tabs[tab];
     extra.innerHTML=`<div class="event-hub ${result?'ceremony':''}"><div class="hub-top">${topLine()}</div>
       ${result?'':`<div class="hub-title" aria-hidden="true">${tabs[tab]}</div>`}
-      ${tab==='home'?home():tab==='events'?events():tab==='album'?album():tab==='draw'?draw(result):tab==='trade'?trade():shop()}
+      ${tab==='home'?home():tab==='events'?events():tab==='album'?album():tab==='draw'?draw(result):['trade','friends'].includes(tab)?trade():shop()}
       <dialog class="prize-view"></dialog><dialog aria-label="Действия с картой" class="prize-view offer-dialog"></dialog>
     </div>`;
     open();
@@ -515,7 +541,12 @@ function createActivities({title, copy, extra, open, close, transact, notify, re
   }
   function back(){
     if(busy)return;
-    if(current?.tab==='trade'&&peer>=0){peer=-1;return render()}
+    if(['trade','friends'].includes(current?.tab)&&peer>=0){peer=-1;return render()}
+    if(current?.tab==='friends'){
+      if(friendView!=='list'){friendView='list';return render()}
+      current=null;trail=[];
+      return profile();
+    }
     const previous=trail.pop();
     if(!previous)return close();
     current=previous;
@@ -586,6 +617,7 @@ function createActivities({title, copy, extra, open, close, transact, notify, re
         current.peer=peer;
         trail.push(current);
       }
+      if(tab==='friends'&&!hub){peer=-1;section='friends';friendView='list'}
       if(tab==='trade'&&current?.tab!=='trade'){peer=-1;section='friends'}
       if(tab==='album'){sort='recent';filter='all'}
       current={tab,result:data.draw?.length?data.draw:null,opened:new Set()};
@@ -631,7 +663,8 @@ function createActivities({title, copy, extra, open, close, transact, notify, re
     if('preview' in d)return inspectPrize(Number(d.preview),ids,true);
     if('filter' in d){filter=d.filter;return render()}
     if('section' in d){section=d.section;peer=-1;return render()}
-    if('refreshTrade' in d){peer=-1;return visit('trade')}
+    if('friendView' in d){friendView=d.friendView;return render()}
+    if('refreshTrade' in d){peer=-1;return visit(current.tab)}
     if('copyCode' in d)return copyFriendCode();
     if('removeFriend' in d)return confirmRemoval();
     if('confirmFriend' in d||'declineFriend' in d){

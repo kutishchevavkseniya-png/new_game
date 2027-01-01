@@ -125,9 +125,9 @@ body.motion-off .water-shimmer{display:none!important}
 
 </style>
 <link rel="stylesheet" href="home.css?v=gallery-2">
-<link rel="stylesheet" href="activities.css?v=14">
-<link rel="stylesheet" href="profile.css?v=4">
-<script src="activities.js?v=14"></script>
+<link rel="stylesheet" href="activities.css?v=15">
+<link rel="stylesheet" href="profile.css?v=5">
+<script src="activities.js?v=15"></script>
 </head>
 <body>
 <main id="app" aria-label="Girls Generation">
@@ -168,7 +168,7 @@ body.motion-off .water-shimmer{display:none!important}
   <div class="toast" id="toast" role="status" aria-live="polite"></div>
 </main>
 <script type="module">
-import {readerProfile,updateProfileWallet,recordReading,expandScene,restoreFinishedStories} from './profile.js?v=4';
+import {readerProfile,updateProfileWallet,recordReading,expandScene,restoreFinishedStories} from './profile.js?v=5';
 import {createReaderSync} from './reader-sync.js?v=1';
 import {cardMarket} from './card-market.js?v=2';
 (()=>{
@@ -333,7 +333,7 @@ import {cardMarket} from './card-market.js?v=2';
    readerProfile({extra,user:tg?.initDataUnsafe?.user,stories,pageFor,decisions,saved,save,escapeHtml,
      close:closeSheet,getPlayer:()=>ggPlayer,getFriends:()=>profileFriends,getStatus:()=>readerStatus,
      read:item=>{selectStory(item);readPage(Math.max(0,bookmark))},
-     trade:()=>activities.visit('trade')});
+     trade:()=>activities.visit('friends')});
  }
 
  const harborPages = [
@@ -822,7 +822,7 @@ import {cardMarket} from './card-market.js?v=2';
    }
    return result;
  }
- const activities=createActivities({title,copy,extra,open:showSheet,close:closeSheet,transact,
+ const activities=createActivities({title,copy,extra,open:showSheet,close:closeSheet,transact,profile:()=>openSheet('profile'),
    notify:toast,sound:ggPromoRewardSound,motion:()=>prefs.animations,demo:localGame,
    read:()=>{selectStory(stories.find(s=>s.id==='silence'));readPage(Math.max(0,bookmark))}});
  if(!localGame&&tg?.initData&&userSuffix){

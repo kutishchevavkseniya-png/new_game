@@ -11,6 +11,33 @@ const paths = {
 };
 const icon = key => `<svg viewBox="0 0 24 24" aria-hidden="true"><path d="${paths[key]}"/></svg>`;
 const zodiac=['Овен','Телец','Близнецы','Рак','Лев','Дева','Весы','Скорпион','Стрелец','Козерог','Водолей','Рыбы'];
+const signs=[
+  'M12 21V10C12 0 0 1 4 11M12 10C12 0 24 1 20 11',
+  'M3 3Q12 15 21 3M12 9a6 6 0 1 1 0 12 6 6 0 0 1 0-12',
+  'M4 3Q12 7 20 3M4 21Q12 17 20 21M9 5V19M15 5V19',
+  'M21 7C15 2 3 4 3 10a3 3 0 1 0 6 0 3 3 0 1 0-6 0M3 17C9 22 21 20 21 14a3 3 0 1 0-6 0 3 3 0 1 0 6 0',
+  'M8 16a3 3 0 1 1-6 0 3 3 0 1 1 6 0C8 12 3 3 12 3 22 3 13 14 15 19Q17 23 22 18',
+  'M2 5Q4 5 4 8V17M4 8C5 3 9 3 9 8V17M9 8C10 3 14 3 14 8V16Q14 21 21 21M14 13Q21 2 21 11Q21 17 11 22',
+  'M2 19H22M2 15H9A6 6 0 1 1 15 15H22',
+  'M2 5Q4 5 4 8V18M4 8C5 3 9 3 9 8V18M9 8C10 3 14 3 14 8V16Q14 20 22 18M19 15L22 18 20 21',
+  'M3 21L20 4M10 4H20V14M4 10L14 20',
+  'M2 6Q6 1 7 6L9 17Q13-6 15 10C16 26 25 18 21 14Q18 11 14 18Q12 22 9 22',
+  'M2 10L6 6 9 10 13 6 16 10 21 6M2 18L6 14 9 18 13 14 16 18 21 14',
+  'M5 3Q14 12 5 21M19 3Q10 12 19 21M3 12H21'
+];
+const signIcon=sign=>`<svg viewBox="0 0 24 24" role="img" aria-label="${sign}"><path d="${signs[zodiac.indexOf(sign)]}"/></svg>`;
+
+// Only authored choices count. A heart in the profile is just a bookmark.
+export function routeProgress(character,stories,decisions){
+  let earned=0,total=0;
+  for(const story of stories){
+    for(const [page,value] of Object.entries(story.relationships?.[character]||{})){
+      total++;
+      if(decisions[story.id]?.[page]===value)earned++;
+    }
+  }
+  return {percent:total?Math.round(100*earned/total):0,total,earned};
+}
 const cast=['Тео','Фантом','Адам','Левин','Кайден'];
 const covers={harbor:'palace.jpg',silence:'diary.png',summer:'villa-sunset.webp'};
 const scenes=[
@@ -82,7 +109,7 @@ export function readerProfile({extra,user,stories,pageFor,decisions,saved,save,e
     const stored=JSON.parse(saved(key));
     if(stored && typeof stored==='object' && !Array.isArray(stored))data=stored;
   } catch {}
-  const favorites = new Set(Array.isArray(data.favorites)?data.favorites:[]);
+  const favorites=()=>new Set(Array.isArray(data.favorites)?data.favorites:[]);
   const {pages,started,xp,level,unlocked,count}=readingProgress(stories,pageFor,saved);
   const choices=Object.keys(decisions).length;
   const awards=[
@@ -94,66 +121,65 @@ export function readerProfile({extra,user,stories,pageFor,decisions,saved,save,e
   const earned=awards.filter(a=>a[3]).length;
   const photo=user?.photo_url && /^https:\/\//.test(user.photo_url)?`<img src="${esc(user.photo_url)}" alt="">`:'';
   const name=[user?.first_name,user?.last_name].filter(Boolean).join(' ')||'Читатель';
-  const stats=[['book',started,'Истории'],['heart',choices,'Выборы'],['trophy',earned,'Достижения'],['scene',count,'Кат-сцены']];
+  const routes=cast.map(c=>routeProgress(c,stories,{silence:decisions}));
   extra.innerHTML='<div class="reader-profile"></div>';
   const root=extra.firstElementChild;
   let group=0;
-  const title=(k,t,n='')=>`<span class="rp-caption">${icon(k)}${t}<small>${n}</small></span>`;
+  const title=(k,t,n='')=>`<span class="rp-caption">${icon(k)}${t}<small>${n}</small>${icon('right')}</span>`;
   const pencil=`<span class="rp-edit">${icon('pen')}</span>`;
   const person=n=>n==='tg'?photo:face(n);
-  const heart=(key,label,art)=>`<button class="rp-card" data-fav="${key}" aria-label="${esc(label)}" aria-pressed="${favorites.has(key)}">${art}<span>${icon('heart')}${esc(label)}</span></button>`;
-  const field=(label,value,focus)=>`<button class="rp-glass" data-edit="${focus}"><small>${label}</small><span>${esc(value||'—')}</span></button>`;
-
+  const field=(label,value,focus)=>`<button data-edit="${focus}"><small>${label}</small><span>${value||'—'}</span></button>`;
+  const books=stories.map(s=>({id:s.id,label:s.title.replace('\n',' '),art:`<img src="assets/${covers[s.id]}" alt="">`}));
+  const people=cast.map((id,i)=>({id,label:id,art:face(i+1),route:routes[i]}));
+  function shelf(type,items,label,k){
+    const selected=favorites();
+    const count=items.filter(item=>selected.has(item.id)).length;
+    const ordered=items.slice().sort((a,b)=>Number(selected.has(b.id))-Number(selected.has(a.id)));
+    return `<section class="rp-panel rp-${type}">
+      <button class="rp-heading" data-list="${type}">${title(k,label,count+' / '+items.length)}</button>
+      <div class="rp-row">${ordered.map(item=>`<button class="rp-card ${selected.has(item.id)?'chosen':''}" data-list="${type}" aria-label="${esc(item.label)} · ${label}">
+        ${item.art}<span>${esc(item.label)}<i>${icon('heart')}${item.route?item.route.percent+'%':''}</i></span>
+      </button>`).join('')}</div>
+    </section>`;
+  }
   function paint(){
-    const friends=getFriends();
     const avatar=Number.isInteger(data.avatar)&&data.avatar>=0&&data.avatar<=7?data.avatar:photo?'tg':0;
     root.innerHTML=`
-      <header><button data-exit aria-label="Закрыть профиль">${icon('back')}Профиль</button>
-        <span class="amount"><i class="pass" aria-label="Билеты">✦</i><span data-profile-tickets></span></span>
-        <span class="amount"><i class="medal coin" aria-label="Кокосики"></i><span data-profile-coins></span></span>
+      <header>
+        <button data-goto-hub="shop" aria-label="Магазин билетов"><i class="pass">✦</i><span data-profile-tickets></span></button>
+        <button data-currency="coconuts" aria-label="Кокосики"><i class="medal coin"></i><span data-profile-coins></span></button>
+        <button data-currency="cocktails" aria-label="Коктейли"><i class="medal drink"></i><span data-profile-drinks></span></button>
         <button class="rp-glass rp-gear" data-open="settings" aria-label="Настройки">${icon('gear')}</button>
       </header>
+      <div class="rp-heading-line"><button data-exit aria-label="Закрыть профиль">${icon('back')}</button><span>Профиль</span></div>
       <div class="rp-identity">
         <button class="rp-arch" data-avatar aria-label="Изменить портрет">
           <span class="rp-photo">${person(avatar)}</span><i></i>${pencil}
         </button>
-        <div class="rp-info">
-          <button class="rp-name" data-edit="name"><span>${esc(data.name||name)}</span>${pencil}</button>
-          <span class="rp-handle">${user?.username?'@'+esc(user.username):'Girls Generation'}</span>
-          <span class="rp-glass rp-level">Уровень ${level}  ·  ${['Новичок','Читатель','Знаток','Новеллист'][Math.min(level-1,3)]}</span>
-          <span class="rp-xp">Опыт  ${xp%500} / 500 XP</span>
-          <span class="rp-track"><i class="${xp%500?'lit':''}" style="width:${xp%500/5}%"></i></span>
-          <div class="rp-fields">
-            ${field('Местоимения',data.pronouns,'pronouns')}
-            ${field('Знак',data.sign,'sign')}
-            ${field('День рождения',data.birthday,'birthday')}
-          </div>
-          <button class="rp-glass rp-bio" data-edit="bio"><span>${esc(data.bio||'Добавить пару слов о себе…')}</span>${pencil}</button>
-        </div>
+        <button class="rp-name" data-edit="name"><span>${esc(data.name||name)}</span>${pencil}</button>
+        <span class="rp-handle">${user?.username?'@'+esc(user.username):'Girls Generation'}</span>
+        <span class="rp-glass rp-level">♔　Уровень ${level} · ${['Новичок','Читатель','Знаток','Новеллист'][Math.min(level-1,3)]}</span>
+        <span class="rp-xp">Опыт　${xp%500} / 500 XP</span>
+        <span class="rp-track"><i class="${xp%500?'lit':''}" style="width:${xp%500/5}%"></i></span>
+        <button class="rp-glass rp-bio" data-edit="bio"><span>${esc(data.bio||'Добавить пару слов о себе…')}</span>${pencil}</button>
       </div>
-      <div class="rp-stats rp-panel">${stats.map(([k,n,t])=>`<span>${icon(k)}${n}<small>${t}</small></span>`).join('')}</div>
-      <section class="rp-panel rp-stories">
-        ${title('book','Любимые истории',`${stories.filter(s=>favorites.has(s.id)).length} / ${stories.length}`)}
-        <div class="rp-row">${stories.map(s=>heart(s.id,s.title.replace('\n',' '),`<img src="assets/${covers[s.id]}" alt="">`)).join('')}</div>
-      </section>
-      <section class="rp-panel rp-cast">
-        ${title('heart','Фавориты',`${cast.filter(c=>favorites.has(c)).length} / ${cast.length}`)}
-        <div class="rp-row">${cast.map((c,i)=>heart(c,c,face(i+1))).join('')}</div>
-      </section>
+      <div class="rp-fields rp-panel">
+        ${field('Местоимения',esc(data.pronouns||''),'pronouns')}
+        ${field('Знак зодиака',zodiac.includes(data.sign)?signIcon(data.sign):'','sign')}
+        ${field('День рождения',esc(data.birthday||''),'birthday')}
+      </div>
+      ${shelf('stories',books,'Любимые истории','book')}
+      ${shelf('cast',people,'Фавориты','heart')}
       <section class="rp-panel rp-gallery">
-        ${title('scene','Кат-сцены',count+' / '+scenes.length)}
+        <button class="rp-heading" data-all-scenes>${title('scene','Кат-сцены',count+' / '+scenes.length)}</button>
         <div class="rp-slides"><button data-shift="-1" aria-label="Предыдущие кат-сцены">${icon('left')}</button>
           <div class="rp-row"></div>
           <button data-shift="1" aria-label="Следующие кат-сцены">${icon('right')}</button></div>
         <div class="rp-dots"></div>
       </section>
       <div class="rp-bottom">
-        <button class="rp-panel" data-awards>${title('trophy','Достижения',icon('right'))}
-          <span class="rp-row">${awards.map(([k,t,_,yes])=>`<i class="rp-badge ${yes?'won':''}" aria-label="${t}">${icon(yes?k:'lock')}</i>`).join('')}</span>
-        </button>
-        <button class="rp-panel" data-trade>${title('friends','Друзья',icon('right'))}
-          <span class="rp-row">${friends.length?friends.slice(0,4).map(f=>`<i class="rp-badge won">${esc(f.name?.[0]||'♡')}</i>`).join(''):'Обмен картами'}</span>
-        </button>
+        <button class="rp-panel" data-awards>${title('trophy','Достижения',earned+'/'+awards.length)}</button>
+        <button class="rp-panel" data-trade>${title('friends','Друзья',getFriends().length||'')}</button>
       </div>
       <small data-reader-status>${esc(getStatus())}</small>
       <dialog class="rp-modal" aria-labelledby="rp-dialog-title"></dialog>`;
@@ -185,40 +211,101 @@ export function readerProfile({extra,user,stories,pageFor,decisions,saved,save,e
     dialog().close();
     paint();
   }
+  function chooseList(type){
+    const isCast=type==='cast';
+    const items=isCast?people:books;
+    const draft=favorites();
+    modal(isCast?'Фавориты':'Любимые истории',`<div class="rp-picker">
+      <small data-total></small><div class="rp-selection"></div>
+      <input type="search" aria-label="Поиск" placeholder="Поиск по ${isCast?'имени':'названию'}…" autocomplete="off">
+      <div class="rp-options"></div>
+      <button class="rp-glass" data-save-list>Сохранить</button>
+    </div>`);
+    const picker=dialog().querySelector('.rp-picker');
+    const search=picker.querySelector('input');
+    const options=picker.querySelector('.rp-options');
+    function list(){
+      const chosen=items.filter(item=>draft.has(item.id));
+      picker.querySelector('[data-total]').textContent=`Выбрано ${chosen.length} из ${items.length}`;
+      picker.querySelector('.rp-selection').innerHTML=chosen.map(item=>`<button data-toggle="${esc(item.id)}" aria-label="Убрать из избранного · ${esc(item.label)}">${item.art}<i>×</i></button>`).join('');
+      const q=search.value.toLocaleLowerCase().trim();
+      options.innerHTML=items.filter(item=>item.label.toLocaleLowerCase().includes(q)).map(({id,label,art,route})=>{
+        const active=draft.has(id);
+        const info=route?`<small>${route.total?('Выборы · '+route.earned+' из '+route.total):'Ветка ещё не началась'}</small>
+          <span class="rp-track"><i style="width:${route.percent}%"></i></span>`:'';
+        return `<button data-toggle="${esc(id)}" aria-pressed="${active}">
+          <span class="rp-thumb">${art}</span>
+          <span>${esc(label)} ${route?'· '+route.percent+'%':''}${info}</span>${icon('heart')}</button>`;
+      }).join('')||'<p>Ничего не найдено</p>';
+    }
+    search.oninput=list;
+    picker.onclick=e=>{
+      const button=e.target.closest('button');
+      if(!button)return;
+      if(button.hasAttribute('data-save-list')){
+        let latest=favorites();
+        try{
+          const remote=JSON.parse(saved(key))?.favorites;
+          if(Array.isArray(remote))latest=new Set(remote);
+        }catch{}
+        for(const {id} of items)draft.has(id)?latest.add(id):latest.delete(id);
+        return commit({favorites:[...latest]});
+      }
+      const id=button.dataset.toggle;
+      if(!draft.delete(id))draft.add(id);
+      list();
+    };
+    list();
+  }
   function edit(focus){
-    modal('Мой профиль',`<form>
-      <label>Имя<input name="name" maxlength="32" placeholder="${esc(name)}" value="${esc(data.name||'')}"></label>
-      <label>Местоимения<input name="pronouns" maxlength="16" placeholder="она / её" value="${esc(data.pronouns||'')}"></label>
-      <label>Знак<select name="sign"><option value="">Не указан</option>${zodiac.map(z=>`<option ${data.sign===z?'selected':''}>${z}</option>`).join('')}</select></label>
-      <label>День рождения<input name="birthday" inputmode="numeric" placeholder="ДД.ММ" maxlength="5" value="${esc(data.birthday||'')}"></label>
-      <label>О себе<textarea name="bio" rows="3" maxlength="120">${esc(data.bio||'')}</textarea></label>
-      <button class="rp-glass">Сохранить</button>
-    </form>`,`[name="${focus}"]`);
+    const labels={sign:'Знак зодиака',pronouns:'Местоимения',birthday:'День рождения',bio:'О себе',name:'Имя'};
+    const value=data[focus]||'';
+    const choices=(rows,field)=>rows.map(v=>`<option value="${esc(v)}" ${v===field?'selected':''}>${esc(v)||'Не указано'}</option>`).join('');
+    let field;
+    if(focus==='sign'){
+      field=`<select name="sign" aria-label="Выбери знак">${choices(['',...zodiac],value)}</select>`;
+    }else if(focus==='birthday'){
+      const [,month]=value.split('.');
+      const months=['Январь','Февраль','Март','Апрель','Май','Июнь','Июль','Август','Сентябрь','Октябрь','Ноябрь','Декабрь'];
+      field=`<div class="rp-date"><select name="day" aria-label="День"><option value="">День</option></select>
+        <select name="month" aria-label="Месяц"><option value="">Месяц</option>${months.map((label,i)=>`<option value="${i+1}" ${i+1===Number(month)?'selected':''}>${label}</option>`).join('')}</select></div>
+        <button type="button" data-clear>Убрать дату</button>`;
+    }else if(focus==='pronouns'){
+      const options=['','она / её','он / его','они / их'];
+      const custom=!options.includes(value);
+      field=`<select name="pronouns" aria-label="Местоимения">${choices(options,value)}<option value="other" ${custom?'selected':''}>Свой вариант</option></select>
+        <input name="custom" maxlength="16" aria-label="Свой вариант" value="${esc(custom?value:'')}" ${custom?'':'hidden'}>`;
+    }else if(focus==='bio'){
+      field=`<textarea name="bio" aria-label="О себе" maxlength="120" rows="3">${esc(value)}</textarea>`;
+    }else field=`<input name="name" aria-label="Имя" maxlength="32" placeholder="${esc(name)}" value="${esc(value)}">`;
+    modal(labels[focus],`<form>${field}<button class="rp-glass">Сохранить</button></form>`,focus==='name'||focus==='bio'?'[name="'+focus+'"]':null);
     const form=dialog().querySelector('form');
-    const date=form.elements.birthday;
-    date.oninput=()=>{
-      date.setCustomValidity('');
-      const digits=date.value.replace(/\D/g,'').slice(0,4);
-      date.value=digits.length>2?digits.slice(0,2)+'.'+digits.slice(2):digits;
+    const {day,month,pronouns,custom}=form.elements;
+    if(month){
+      const updateDays=previous=>{
+        const max=new Date(2000,Number(month.value)||1,0).getDate();
+        day.innerHTML='<option value="">День</option>'+choices(Array.from({length:max},(_,i)=>String(i+1).padStart(2,'0')),previous);
+        day.required=month.required=true;
+      };
+      updateDays(value.slice(0,2));
+      month.onchange=()=>updateDays(day.value);
+      form.querySelector('[data-clear]').onclick=()=>commit({birthday:''});
+    }
+    if(pronouns)pronouns.onchange=()=>{
+      custom.hidden=pronouns.value!=='other';
+      if(!custom.hidden)custom.focus();
     };
     form.onsubmit=e=>{
       e.preventDefault();
-      const [day,month]=date.value.split('.').map(Number);
-      if(date.value && !(date.value.length===5 && day>0 && month>0 && month<=12 && day<=new Date(2000,month,0).getDate())){
-        date.setCustomValidity('Укажи день и месяц в формате ДД.ММ');
-        date.reportValidity();
-        return;
-      }
-      const edits={};
-      for(const [field,value] of new FormData(form)){
-        if(value.trim()!==(data[field]||''))edits[field]=value.trim();
-      }
-      commit(edits);
+      const next=month?day.value+'.'+month.value.padStart(2,'0'):
+        pronouns?.value==='other'?custom.value:form.elements[focus].value;
+      commit({[focus]:next.trim()});
     };
   }
 
   let current=0;
   function inspect(i){
+    dialog().style.setProperty('--rp-slide',dialog().open?(i>current?'12%':'-12%'):'0');
     current=(i+scenes.length)%scenes.length;
     const [id,label,page,art]=scenes[current];
     const story=stories.find(s=>s.id===id);
@@ -241,6 +328,7 @@ export function readerProfile({extra,user,stories,pageFor,decisions,saved,save,e
   }
   function changeGroup(delta){
     const total=Math.ceil(scenes.length/3);
+    root.querySelector('.rp-slides').style.setProperty('--rp-slide',delta>0?'18%':'-18%');
     group=(group+delta+total)%total;
     gallery();
   }
@@ -260,14 +348,9 @@ export function readerProfile({extra,user,stories,pageFor,decisions,saved,save,e
     if('pick' in d){
       return commit({avatar:d.pick==='tg'?'tg':Number(d.pick)});
     }
-    if('fav' in d){
-      if(!favorites.delete(d.fav))favorites.add(d.fav);
-      data.favorites=[...favorites];
-      save(key,JSON.stringify(data));
-      button.setAttribute('aria-pressed',String(favorites.has(d.fav)));
-      const panel=button.closest('section');
-      panel.querySelector('small').textContent=panel.querySelectorAll('[aria-pressed="true"]').length+' / '+panel.querySelectorAll('button').length;
-    }
+    if('list' in d)return chooseList(d.list);
+    if('allScenes' in d)return modal('Кат-сцены',`<div class="rp-scene-list">${scenes.map(([,label,,art],i)=>`<button data-scene="${i}">
+      <span class="rp-frame ${unlocked(i)?art:'locked'}">${unlocked(i)?'':icon('lock')}</span>${unlocked(i)?label:'Сцена закрыта'}</button>`).join('')}</div>`);
     if('zoom' in d)return expandScene(button);
     if('scene' in d)return inspect(+d.scene);
     if('move' in d)return inspect(current+Number(d.move));
@@ -276,6 +359,7 @@ export function readerProfile({extra,user,stories,pageFor,decisions,saved,save,e
     if('awards' in d)return modal('Достижения',awards.map(([k,label,note,yes])=>`<div class="rp-award"><i class="rp-badge ${yes?'won':''}">${icon(yes?k:'lock')}</i><span>${label}<small>${note}</small></span></div>`).join(''));
   };
   let start;
+  root.addEventListener('touchcancel',()=>{start=null},{passive:true});
   root.addEventListener('touchstart',e=>{
     start=!e.target.closest('.rp-lightbox') && e.target.closest('.rp-slides,.rp-modal .rp-frame') && e.touches.length===1?e.touches[0]:null;
   },{passive:true});
@@ -301,4 +385,5 @@ export function updateProfileWallet(container,player){
   if(!tickets)return;
   tickets.textContent=player?.free_spins??'—';
   container.querySelector('[data-profile-coins]').textContent=player?.coconuts??'—';
+  container.querySelector('[data-profile-drinks]').textContent=player?.cocktails??'—';
 }

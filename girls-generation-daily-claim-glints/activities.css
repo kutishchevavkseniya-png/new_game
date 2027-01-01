@@ -493,3 +493,8 @@
 .ceremony .summons>span{flex:1;font:italic 5.2cqw Georgia;color:#ffe3dc}
 .ceremony .summons button{width:21cqw;height:clamp(52px,8.2cqh,68px);font-size:5.7cqw}
 .ceremony .summons button:before{display:block;content:"";position:absolute;left:0;translate:none;top:14%;height:72%;width:1px;background:linear-gradient(transparent,#f9c5b2,transparent)}
+
+.friend-menu .friend-search{display:grid;gap:6px;text-align:left;font:italic 17px Georgia;margin-bottom:16px}
+.friend-menu .friend-search input{width:100%;height:44px;padding-inline:12px;user-select:text;font:16px Georgia}
+.friend-menu [hidden]{display:none}
+.friend-menu .listing b{overflow-wrap:anywhere}
