@@ -1,4 +1,6 @@
 const paths = {
+  person:'M16 7a4 4 0 1 1-8 0 4 4 0 1 1 8 0 M4 21a8 7 0 0 1 16 0z',
+  cake:'M4 20V10H20V20M2 20H22M7 10V6M12 10V5M17 10V6M4 14q2 3 4 0 2 3 4 0 2 3 4 0 2 3 4 0M7 3v.2M12 2v.2M17 3v.2',
   pen:'M4 16 16 4l4 4L8 20l-5 1z M14 6l4 4',
   book:'M12 6Q7 3 2 5v14q5-2 10 1 5-3 10-1V5q-5-2-10 1v14',
   heart:'M12 21 3 12C-2 5 7 0 12 7c5-7 14-2 9 5Z',
@@ -39,7 +41,6 @@ export function routeProgress(character,stories,decisions){
   return {percent:total?Math.round(100*earned/total):0,total,earned};
 }
 const cast=['Тео','Фантом','Адам','Левин','Кайден'];
-const covers={harbor:'palace.jpg',silence:'diary.png',summer:'villa-sunset.webp'};
 const scenes=[
   ['harbor','Стеклянные ступени',0,'steps'],
   ['summer','Встреча на вилле',0,'sunset'],
@@ -102,7 +103,7 @@ export function readingProgress(stories,pageFor,saved){
 
 const face = n => `<span class="rp-face ${n>3?'second':n===0?'brunette':''}" style="--col:${n%4};--row:${n>3?1:0}"></span>`;
 
-export function readerProfile({extra,user,stories,pageFor,decisions,saved,save,escapeHtml:esc,close,read,trade,getPlayer,getFriends,getStatus}) {
+export function readerProfile({extra,user,stories,pageFor,decisions,saved,save,escapeHtml:esc,close,read,trade,settings,getPlayer,getFriends,getStatus}) {
   const key='reader-profile-v1';
   let data={};
   try {
@@ -124,35 +125,54 @@ export function readerProfile({extra,user,stories,pageFor,decisions,saved,save,e
   const routes=cast.map(c=>routeProgress(c,stories,{silence:decisions}));
   extra.innerHTML='<div class="reader-profile"></div>';
   const root=extra.firstElementChild;
-  let group=0;
-  const title=(k,t,n='')=>`<span class="rp-caption">${icon(k)}${t}<small>${n}</small>${icon('right')}</span>`;
+  const title=(k,t,n='')=>`<span class="rp-caption"><svg class="rp-emblem" aria-hidden="true"><use href="assets/profile-emblems.svg#${k}"/></svg>${t}<small>${n}</small>${icon('right')}</span>`;
   const pencil=`<span class="rp-edit">${icon('pen')}</span>`;
   const person=n=>n==='tg'?photo:face(n);
-  const field=(label,value,focus)=>`<button data-edit="${focus}"><small>${label}</small><span>${value||'—'}</span></button>`;
-  const books=stories.map(s=>({id:s.id,label:s.title.replace('\n',' '),art:`<img src="assets/${covers[s.id]}" alt="">`}));
+  const field=(label,value,focus,k)=>`<button data-edit="${focus}" aria-label="${label} · ${esc(data[focus]||'Не указано')}">${k&&value?icon(k):''}<span>${value||label}</span></button>`;
   const people=cast.map((id,i)=>({id,label:id,art:face(i+1),route:routes[i]}));
-  function shelf(type,items,label,k){
+  const groups={cast:0,gallery:0};
+  const pageSize=3;
+  function carousel(key,label){
+    return `<div class="rp-slides" data-slider="${key}">
+      <button data-shift="-1" aria-label="Назад · ${label}">${icon('left')}</button>
+      <div class="rp-row" aria-live="polite"></div>
+      <button data-shift="1" aria-label="Вперёд · ${label}">${icon('right')}</button>
+    </div><div class="rp-dots"></div>`;
+  }
+  function drawPage(key,delta=0){
+    const panel=root.querySelector('.rp-'+key);
     const selected=favorites();
-    const count=items.filter(item=>selected.has(item.id)).length;
-    const ordered=items.slice().sort((a,b)=>Number(selected.has(b.id))-Number(selected.has(a.id)));
-    return `<section class="rp-panel rp-${type}">
-      <button class="rp-heading" data-list="${type}">${title(k,label,count+' / '+items.length)}</button>
-      <div class="rp-row">${ordered.map(item=>`<button class="rp-card ${selected.has(item.id)?'chosen':''}" data-list="${type}" aria-label="${esc(item.label)} · ${label}">
-        ${item.art}<span>${esc(item.label)}<i>${icon('heart')}${item.route?item.route.percent+'%':''}</i></span>
-      </button>`).join('')}</div>
-    </section>`;
+    const isCast=key==='cast';
+    const items=isCast?people.slice().sort((a,b)=>Number(selected.has(b.id))-Number(selected.has(a.id))):scenes;
+    const total=Math.ceil(items.length/pageSize);
+    groups[key]=(groups[key]+delta+total)%total;
+    const first=groups[key]*pageSize;
+    panel.style.setProperty('--rp-slide',delta===0?'0':delta>0?'12%':'-12%');
+    panel.querySelector('.rp-row').innerHTML=items.slice(first,first+pageSize).map((item,n)=>{
+      if(isCast)return `<button class="rp-card ${selected.has(item.id)?'chosen':''}" data-list="cast" aria-label="${item.label} · ${item.route.percent}%">
+        ${item.art}<span>${item.label}<i>${icon('heart')}${item.route.percent}%</i></span>
+      </button>`;
+      const i=first+n;
+      const [,label,,art]=item;
+      return `<button class="rp-frame ${unlocked(i)?art:'locked'}" data-scene="${i}" aria-label="${unlocked(i)?label:'Закрытая сцена '+(i+1)}">${unlocked(i)?'':icon('lock')}</button>`;
+    }).join('');
+    const dots=panel.querySelector('.rp-dots');
+    if(!dots.children.length)dots.innerHTML=Array.from({length:total},(_,i)=>`<button data-group="${i}" aria-label="Страница ${i+1}"></button>`).join('');
+    Array.from(dots.children).forEach((b,i)=>b.setAttribute('aria-pressed',groups[key]===i));
   }
   function paint(){
+    const selected=favorites();
     const avatar=Number.isInteger(data.avatar)&&data.avatar>=0&&data.avatar<=7?data.avatar:photo?'tg':0;
     root.innerHTML=`
       <header>
         <button data-goto-hub="shop" aria-label="Магазин билетов"><i class="pass">✦</i><span data-profile-tickets></span></button>
         <button data-currency="coconuts" aria-label="Кокосики"><i class="medal coin"></i><span data-profile-coins></span></button>
         <button data-currency="cocktails" aria-label="Коктейли"><i class="medal drink"></i><span data-profile-drinks></span></button>
-        <button class="rp-glass rp-gear" data-open="settings" aria-label="Настройки">${icon('gear')}</button>
+        <button class="rp-glass rp-gear" data-profile-settings aria-label="Настройки">${icon('gear')}</button>
       </header>
       <div class="rp-heading-line"><button data-exit aria-label="Закрыть профиль">${icon('back')}</button><span>Профиль</span></div>
       <div class="rp-identity">
+        <span class="nyx rp-nyx" role="img" aria-label="Никс"></span>
         <button class="rp-arch" data-avatar aria-label="Изменить портрет">
           <span class="rp-photo">${person(avatar)}</span><i></i>${pencil}
         </button>
@@ -164,37 +184,35 @@ export function readerProfile({extra,user,stories,pageFor,decisions,saved,save,e
         <button class="rp-glass rp-bio" data-edit="bio"><span>${esc(data.bio||'Добавить пару слов о себе…')}</span>${pencil}</button>
       </div>
       <div class="rp-fields rp-panel">
-        ${field('Местоимения',esc(data.pronouns||''),'pronouns')}
-        ${field('Знак зодиака',zodiac.includes(data.sign)?signIcon(data.sign):'','sign')}
-        ${field('День рождения',esc(data.birthday||''),'birthday')}
+        ${field('Местоимения',esc(data.pronouns||''),'pronouns','person')}
+        ${field('Знак зодиака',zodiac.includes(data.sign)?signIcon(data.sign):'Зодиак','sign')}
+        ${field('День рождения',esc(data.birthday||''),'birthday','cake')}
       </div>
-      ${shelf('stories',books,'Любимые истории','book')}
-      ${shelf('cast',people,'Фавориты','heart')}
+      <button class="rp-panel rp-achievements" data-awards>
+        ${title('trophy','Достижения',earned+' / '+awards.length)}
+        <span class="rp-row">${awards.map(([k,label,,won])=>`<span class="rp-achievement">
+          <i class="rp-badge ${won?'won':''}">${icon(k)}${won?'':icon('lock')}</i>${label}
+        </span>`).join('')}</span>
+      </button>
+      <section class="rp-panel rp-cast">
+        <button class="rp-heading" data-list="cast">${title('heart','Фавориты',people.filter(p=>selected.has(p.id)).length+' / '+people.length)}</button>
+        ${carousel('cast','Фавориты')}
+      </section>
       <section class="rp-panel rp-gallery">
         <button class="rp-heading" data-all-scenes>${title('scene','Кат-сцены',count+' / '+scenes.length)}</button>
-        <div class="rp-slides"><button data-shift="-1" aria-label="Предыдущие кат-сцены">${icon('left')}</button>
-          <div class="rp-row"></div>
-          <button data-shift="1" aria-label="Следующие кат-сцены">${icon('right')}</button></div>
-        <div class="rp-dots"></div>
+        ${carousel('gallery','Кат-сцены')}
       </section>
       <div class="rp-bottom">
-        <button class="rp-panel" data-awards>${title('trophy','Достижения',earned+'/'+awards.length)}</button>
+        <button class="rp-panel" data-goto-hub="album">${title('cards','Коллекция')}</button>
         <button class="rp-panel" data-trade>${title('friends','Друзья',getFriends().length||'')}</button>
       </div>
       <small data-reader-status>${esc(getStatus())}</small>
       <dialog class="rp-modal" aria-labelledby="rp-dialog-title"></dialog>`;
     updateProfileWallet(root,getPlayer());
-    gallery();
+    drawPage('gallery');
+    drawPage('cast');
   }
 
-  function gallery(){
-    const first=group*3;
-    root.querySelector('.rp-slides .rp-row').innerHTML=scenes.slice(first,first+3).map(([,label,,art],n)=>{
-      const i=first+n;
-      return `<button class="rp-frame ${unlocked(i)?art:'locked'}" data-scene="${i}" aria-label="${unlocked(i)?label:'Закрытая сцена '+(i+1)}">${unlocked(i)?'':icon('lock')}</button>`;
-    }).join('');
-    root.querySelector('.rp-dots').innerHTML=Array.from({length:Math.ceil(scenes.length/3)},(_,i)=>`<button data-group="${i}" aria-label="Группа ${i+1}" aria-pressed="${group===i}"></button>`).join('');
-  }
   const dialog=()=>root.querySelector('dialog');
   function modal(label,html,focus){
     const d=dialog();
@@ -211,13 +229,12 @@ export function readerProfile({extra,user,stories,pageFor,decisions,saved,save,e
     dialog().close();
     paint();
   }
-  function chooseList(type){
-    const isCast=type==='cast';
-    const items=isCast?people:books;
+  function chooseList(){
+    const items=people;
     const draft=favorites();
-    modal(isCast?'Фавориты':'Любимые истории',`<div class="rp-picker">
+    modal('Фавориты',`<div class="rp-picker">
       <small data-total></small><div class="rp-selection"></div>
-      <input type="search" aria-label="Поиск" placeholder="Поиск по ${isCast?'имени':'названию'}…" autocomplete="off">
+      <input type="search" aria-label="Поиск" placeholder="Поиск по имени…" autocomplete="off">
       <div class="rp-options"></div>
       <button class="rp-glass" data-save-list>Сохранить</button>
     </div>`);
@@ -231,11 +248,11 @@ export function readerProfile({extra,user,stories,pageFor,decisions,saved,save,e
       const q=search.value.toLocaleLowerCase().trim();
       options.innerHTML=items.filter(item=>item.label.toLocaleLowerCase().includes(q)).map(({id,label,art,route})=>{
         const active=draft.has(id);
-        const info=route?`<small>${route.total?('Выборы · '+route.earned+' из '+route.total):'Ветка ещё не началась'}</small>
-          <span class="rp-track"><i style="width:${route.percent}%"></i></span>`:'';
+        const info=`<small>${route.total?('Выборы · '+route.earned+' из '+route.total):'Ветка ещё не началась'}</small>
+          <span class="rp-track"><i style="width:${route.percent}%"></i></span>`;
         return `<button data-toggle="${esc(id)}" aria-pressed="${active}">
           <span class="rp-thumb">${art}</span>
-          <span>${esc(label)} ${route?'· '+route.percent+'%':''}${info}</span>${icon('heart')}</button>`;
+          <span>${esc(label)} · ${route.percent}%${info}</span>${icon('heart')}</button>`;
       }).join('')||'<p>Ничего не найдено</p>';
     }
     search.oninput=list;
@@ -249,6 +266,7 @@ export function readerProfile({extra,user,stories,pageFor,decisions,saved,save,e
           if(Array.isArray(remote))latest=new Set(remote);
         }catch{}
         for(const {id} of items)draft.has(id)?latest.add(id):latest.delete(id);
+        groups.cast=0;
         return commit({favorites:[...latest]});
       }
       const id=button.dataset.toggle;
@@ -310,10 +328,8 @@ export function readerProfile({extra,user,stories,pageFor,decisions,saved,save,e
     const [id,label,page,art]=scenes[current];
     const story=stories.find(s=>s.id===id);
     const open=unlocked(current);
-    if(group!==Math.floor(current/3)){
-      group=Math.floor(current/3);
-      gallery();
-    }
+    const nextGroup=Math.floor(current/pageSize);
+    if(groups.gallery!==nextGroup)drawPage('gallery',nextGroup-groups.gallery);
     const frame=open
       ? `<button class="rp-frame ${art}" data-zoom aria-label="Увеличить кадр «${label}»"></button>`
       : `<div class="rp-frame locked">${icon('lock')}</div>`;
@@ -326,18 +342,13 @@ export function readerProfile({extra,user,stories,pageFor,decisions,saved,save,e
       <p>${open?esc(page?story.pages[page-1]:story.hint):'Прочитай историю до страницы '+page+', чтобы увидеть этот кадр.'}</p>
       <button class="rp-glass" data-start="${id}">${pageFor(story)<0?'Читать историю':'Продолжить чтение'}</button>`);
   }
-  function changeGroup(delta){
-    const total=Math.ceil(scenes.length/3);
-    root.querySelector('.rp-slides').style.setProperty('--rp-slide',delta>0?'18%':'-18%');
-    group=(group+delta+total)%total;
-    gallery();
-  }
   root.onclick=e=>{
     const button=e.target.closest('button');
     if(!button)return;
     const d=button.dataset;
     if('exit' in d)return close();
     if('dismiss' in d)return dialog().close();
+    if('profileSettings' in d)return modal('Настройки',`<div class="rp-settings">${settings()}</div>`);
     if('trade' in d)return trade();
     if('start' in d){
       dialog().close();
@@ -348,31 +359,45 @@ export function readerProfile({extra,user,stories,pageFor,decisions,saved,save,e
     if('pick' in d){
       return commit({avatar:d.pick==='tg'?'tg':Number(d.pick)});
     }
-    if('list' in d)return chooseList(d.list);
+    if('list' in d)return chooseList();
     if('allScenes' in d)return modal('Кат-сцены',`<div class="rp-scene-list">${scenes.map(([,label,,art],i)=>`<button data-scene="${i}">
       <span class="rp-frame ${unlocked(i)?art:'locked'}">${unlocked(i)?'':icon('lock')}</span>${unlocked(i)?label:'Сцена закрыта'}</button>`).join('')}</div>`);
     if('zoom' in d)return expandScene(button);
     if('scene' in d)return inspect(+d.scene);
     if('move' in d)return inspect(current+Number(d.move));
-    if('shift' in d)return changeGroup(+d.shift);
-    if('group' in d)return changeGroup(+d.group-group);
+    if('shift' in d||'group' in d){
+      const key=button.closest('section').querySelector('[data-slider]').dataset.slider;
+      return drawPage(key,'shift' in d?+d.shift:+d.group-groups[key]);
+    }
     if('awards' in d)return modal('Достижения',awards.map(([k,label,note,yes])=>`<div class="rp-award"><i class="rp-badge ${yes?'won':''}">${icon(yes?k:'lock')}</i><span>${label}<small>${note}</small></span></div>`).join(''));
   };
   let start;
   root.addEventListener('touchcancel',()=>{start=null},{passive:true});
   root.addEventListener('touchstart',e=>{
-    start=!e.target.closest('.rp-lightbox') && e.target.closest('.rp-slides,.rp-modal .rp-frame') && e.touches.length===1?e.touches[0]:null;
+    start=null;
+    if(e.touches.length!==1||e.target.closest('.rp-lightbox'))return;
+    const target=e.target.closest('[data-slider],.rp-modal>.rp-frame');
+    if(target)start={point:e.touches[0],key:target.dataset.slider};
   },{passive:true});
   root.addEventListener('touchend',e=>{
     if(!start)return;
-    const dx=start.clientX-e.changedTouches[0].clientX,dy=start.clientY-e.changedTouches[0].clientY;
+    const {point,key}=start;
+    const dx=point.clientX-e.changedTouches[0].clientX,dy=point.clientY-e.changedTouches[0].clientY;
     start=null;
     if(Math.abs(dx)>35 && Math.abs(dx)>Math.abs(dy)*1.3){
-      if(dialog().open)inspect(current+Math.sign(dx));
-      else changeGroup(Math.sign(dx));
+      if(key)drawPage(key,Math.sign(dx));
+      else if(dialog().open)inspect(current+Math.sign(dx));
     }
   },{passive:true});
   root.onkeydown=e=>{
+    const slider=e.target.closest('section.rp-panel')?.querySelector('[data-slider]');
+    if(slider&&['ArrowLeft','ArrowRight'].includes(e.key)){
+      e.preventDefault();
+      const direction=e.key==='ArrowRight'?1:-1;
+      drawPage(slider.dataset.slider,direction);
+      slider.querySelector('[data-shift="'+direction+'"]').focus({preventScroll:true});
+      return;
+    }
     if(!dialog().open||dialog().querySelector('.rp-lightbox')||!dialog().querySelector('.rp-controls'))return;
     if(e.key==='ArrowRight')inspect(current+1);
     if(e.key==='ArrowLeft')inspect(current-1);

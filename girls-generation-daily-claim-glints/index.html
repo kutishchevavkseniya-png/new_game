@@ -13,7 +13,7 @@
 :root{--pink:#ffe1eb;--rose:#eaa0ba;--deep:#38243d;--gold:#f3d4c3;--glass:rgba(77,42,70,.52);--safe-top:env(safe-area-inset-top,0px);--safe-bottom:env(safe-area-inset-bottom,0px)}
 *{box-sizing:border-box}html,body{margin:0;width:100%;height:100%;overflow:hidden;background:#24172c;color:#fff;font-family:Manrope,Arial,sans-serif}body{overscroll-behavior:none}button{font:inherit;color:inherit;cursor:pointer;-webkit-tap-highlight-color:transparent}button:focus-visible{outline:2px solid #ffe4ef;outline-offset:3px}
 .sheet-wrap{position:absolute;z-index:30;inset:0;display:flex;align-items:flex-end;justify-content:center;background:#160d1e88;opacity:0;pointer-events:none;transition:opacity .25s}.sheet-wrap.open{opacity:1;pointer-events:auto}.sheet{width:100%;max-height:80%;overflow:auto;padding:21px 22px calc(22px + var(--safe-bottom));border:1px solid #f4d0dfbb;border-bottom:0;border-radius:27px 27px 0 0;background:linear-gradient(145deg,#553852f7,#26192ff9);box-shadow:0 -10px 40px #14091c99;transform:translateY(25px);transition:transform .28s;}.sheet-wrap.open .sheet{transform:translateY(0)}.sheet-grab{width:42px;height:4px;border-radius:5px;background:#f5d6e2aa;margin:0 auto 17px}.sheet h2{margin:0 0 7px;text-align:center;font:400 32px 'Cormorant Garamond',serif;color:#ffe8ef}.sheet .eyebrow{text-align:center;color:#e8b4c8;font-size:9px;letter-spacing:3px}.sheet p{margin:8px auto 18px;max-width:350px;text-align:center;color:#ecd3dd;font-size:12px;line-height:1.65}.sheet-close{display:block;margin:18px auto 0;border:1px solid #f5d5e2a8;border-radius:20px;padding:10px 26px;background:linear-gradient(135deg,#f6d2e0,#d78eae);color:#51273e;font-size:10px;letter-spacing:1px}.sheet-actions{display:flex;justify-content:center;gap:9px;flex-wrap:wrap}.sheet-action{border:1px solid #f4cfde88;border-radius:18px;padding:9px 14px;background:#fff1;color:#ffe8ef;font-size:11px}.setting-row{display:flex;align-items:center;justify-content:space-between;padding:12px 4px;border-top:1px solid #ffffff22;color:#f8e6ed;font-size:12px}.switch{width:42px;height:24px;border:1px solid #f7d8e5;border-radius:20px;background:#60405f;position:relative}.switch:after{content:"";position:absolute;width:18px;height:18px;left:2px;top:2px;border-radius:50%;background:#fff0f5;transition:.2s}.switch.on{background:#d77fa5}.switch.on:after{left:20px;background:#fff}
-.toast{position:absolute;z-index:40;left:50%;bottom:calc(100px + var(--safe-bottom));transform:translate(-50%,12px);padding:10px 16px;border:1px solid #f7dce6aa;border-radius:20px;background:#29182fe8;;color:#fff0f5;font-size:11px;white-space:nowrap;opacity:0;transition:.25s;pointer-events:none}.toast.show{opacity:1;transform:translate(-50%,0)}
+.toast{position:absolute;z-index:40;left:50%;bottom:calc(100px + var(--safe-bottom));transform:translate(-50%,12px);padding:10px 16px;border:1px solid #f7dce6aa;border-radius:20px;background:#29182fe8;;color:#fff0f5;font-size:11px;white-space:nowrap;opacity:0;transition:opacity .16s,transform .2s ease-out;pointer-events:none}.toast.show{opacity:1;transform:translate(-50%,0)}
 body.motion-off *,body.motion-off *:before,body.motion-off *:after{animation:none!important;transition:none!important}body.motion-off .water-canvas,body.motion-off .water-shimmer{display:none}
 .petals{position:absolute;inset:0;z-index:5;overflow:hidden;pointer-events:none}
 .petal{position:absolute;top:-8%;width:10px;height:6px;border-radius:100% 0 100% 0;background:linear-gradient(135deg,#fff0f5,#e99bb8 60%,#9f5878);box-shadow:0 0 8px #f4b4d977;animation:petalFall var(--dur) linear var(--delay) infinite}
@@ -108,6 +108,10 @@ body.motion-off .water-shimmer{display:none!important}
 .gg-daily-back{justify-self:center;border:1px solid #eac0d477;border-radius:999px;padding:9px 17px;background:#ffffff08;color:#f4d8e4;font-size:9px;letter-spacing:1.2px}
 .gg-daily-loading,.gg-daily-error{display:grid;justify-items:center;gap:12px;padding:35px 12px;text-align:center;color:#f8e7ee}
 .gg-daily-error p{color:#d9bac8;font-size:11px;overflow-wrap:anywhere}
+.toast.show:before{animation:rewardSmile .28s ease-out}
+@keyframes rewardSmile{from{transform:translateY(3px) scale(.91)}60%{transform:translateY(-2px) scale(1.03)}}
+.gg-daily-claim[aria-busy=true],.gg-week-day[aria-busy=true] small{position:relative;color:transparent;opacity:1}
+.gg-daily-claim[aria-busy=true]:after,.gg-week-day[aria-busy=true] small:after{content:'';position:absolute;inset:0;margin:auto;width:10px;height:10px;border:2px solid #ffc9de55;border-top-color:#fff1f7;border-radius:50%;animation:ggDailySpin .7s linear infinite}
 .gg-daily-spinner{width:25px;height:25px;border:2px solid #ffffff22;border-top-color:#f2b8cf;border-radius:50%;animation:ggDailySpin .8s linear infinite}
 @keyframes ggDailySpin{to{transform:rotate(360deg)}}
 @media(max-width:370px){
@@ -125,9 +129,9 @@ body.motion-off .water-shimmer{display:none!important}
 
 </style>
 <link rel="stylesheet" href="home.css?v=gallery-2">
-<link rel="stylesheet" href="activities.css?v=15">
-<link rel="stylesheet" href="profile.css?v=5">
-<script src="activities.js?v=15"></script>
+<link rel="stylesheet" href="activities.css?v=16">
+<link rel="stylesheet" href="profile.css?v=6">
+<script src="activities.js?v=16"></script>
 </head>
 <body>
 <main id="app" aria-label="Girls Generation">
@@ -168,7 +172,7 @@ body.motion-off .water-shimmer{display:none!important}
   <div class="toast" id="toast" role="status" aria-live="polite"></div>
 </main>
 <script type="module">
-import {readerProfile,updateProfileWallet,recordReading,expandScene,restoreFinishedStories} from './profile.js?v=5';
+import {readerProfile,updateProfileWallet,recordReading,expandScene,restoreFinishedStories} from './profile.js?v=6';
 import {createReaderSync} from './reader-sync.js?v=1';
 import {cardMarket} from './card-market.js?v=2';
 (()=>{
@@ -312,7 +316,7 @@ import {cardMarket} from './card-market.js?v=2';
   if(key==='games')return activities.visit();
   const item=content[key]||content.lobby;
   title.textContent=item[0];copy.textContent=item[1];extra.innerHTML='';
-  if(key==='settings')renderSettings();
+  if(key==='settings')extra.innerHTML=settingsMarkup();
   if(key==='profile')renderProfile();
   if(key==='novels')renderNovels();
   if(key==='notifications')renderNotifications();
@@ -327,13 +331,13 @@ import {cardMarket} from './card-market.js?v=2';
    wrap.setAttribute('aria-hidden','true');
    lastControl?.focus({preventScroll:true});
  }
- function renderSettings(){extra.innerHTML=`<div class="setting-row"><span>Анимации сцены</span><button class="switch ${prefs.animations?'on':''}" data-setting="animations" aria-pressed="${prefs.animations}" aria-label="Анимации"></button></div><div class="setting-row"><span>Звуковые эффекты</span><button class="switch ${prefs.sound?'on':''}" data-setting="sound" aria-label="Звук"></button></div><button class="setting-row" type="button" data-promo-open style="width:100%;background:transparent;border-left:0;border-right:0;border-bottom:0;text-align:left;cursor:pointer"><span>Ввести промокод</span><span aria-hidden="true" style="color:#e8b4c8;font-size:17px">＋</span></button><a class="setting-row setting-link" href="https://t.me/RONVERNIS" target="_blank" rel="noopener noreferrer" style="text-decoration:none;color:inherit"><span>Наш Telegram-канал</span><span aria-hidden="true" style="color:#e8b4c8;font-size:17px">↗</span></a><div class="setting-row"><span>О проекте</span><span style="color:#e8b4c8;font-size:11px">v 1.0 demo</span></div>`}
+ function settingsMarkup(){return `<div class="setting-row"><span>Анимации сцены</span><button class="switch ${prefs.animations?'on':''}" data-setting="animations" aria-pressed="${prefs.animations}" aria-label="Анимации"></button></div><div class="setting-row"><span>Звуковые эффекты</span><button class="switch ${prefs.sound?'on':''}" data-setting="sound" aria-pressed="${prefs.sound}" aria-label="Звук"></button></div><button class="setting-row" type="button" data-promo-open style="width:100%;background:transparent;border-left:0;border-right:0;border-bottom:0;text-align:left;cursor:pointer"><span>Ввести промокод</span><span aria-hidden="true" style="color:#e8b4c8;font-size:17px">＋</span></button><a class="setting-row setting-link" href="https://t.me/RONVERNIS" target="_blank" rel="noopener noreferrer" style="text-decoration:none;color:inherit"><span>Наш Telegram-канал</span><span aria-hidden="true" style="color:#e8b4c8;font-size:17px">↗</span></a><div class="setting-row"><span>О проекте</span><span style="color:#e8b4c8;font-size:11px">v 1.0 demo</span></div>`}
 
  function renderProfile(){
    readerProfile({extra,user:tg?.initDataUnsafe?.user,stories,pageFor,decisions,saved,save,escapeHtml,
      close:closeSheet,getPlayer:()=>ggPlayer,getFriends:()=>profileFriends,getStatus:()=>readerStatus,
      read:item=>{selectStory(item);readPage(Math.max(0,bookmark))},
-     trade:()=>activities.visit('friends')});
+     settings:settingsMarkup,trade:()=>activities.visit('friends')});
  }
 
  const harborPages = [
@@ -450,6 +454,9 @@ import {cardMarket} from './card-market.js?v=2';
    return distance>count/2 ? distance-count : distance;
  }
  function refreshFeature(){
+   if(app.dataset.story!==story.id&&prefs.animations){
+     lobby.querySelector('.activity-link .companion')?.animate?.([{opacity:.55,scale:.94},{opacity:1,scale:1}],{duration:190,easing:'ease-out'});
+   }
    app.dataset.story=story.id;
    slides.forEach((slide,index)=>{
      const item=stories[index], slot=slotFor(index);
@@ -476,7 +483,7 @@ import {cardMarket} from './card-market.js?v=2';
    track.style.transform='';
    if(!prefs.animations || Math.abs(from)<.001 || !track.animate)return;
    const animation=track.animate([{transform:translate(from)},{transform:translate(0)}],{
-     duration:Math.min(345,145+Math.abs(from)*200),
+     duration:Math.min(275,125+Math.abs(from)*150),
      easing:'cubic-bezier(.2,.72,.24,1)'
    });
    settling=animation;
@@ -646,14 +653,15 @@ import {cardMarket} from './card-market.js?v=2';
    return state?.tasks||[];
  }
  function rewardMarker(state){
-   if(!state) return;
+   if(!state){dailyUpdatedAt=0;return}
+   dailyUpdatedAt=Date.now();
    const pending = dailyTasksForDisplay(state).some(task => task.completed && !task.claimed)
      || !(state.weekly_claims||[]).some(day => Number(day.day) === Number(state.weekday));
    const gift = lobby.querySelector('[data-daily-open]');
    gift.classList.toggle('available',pending);
    gift.setAttribute('aria-label',pending ? 'Задания, есть награда' : 'Задания');
  }
- let ggDailyState=null;
+ let ggDailyState=null,dailyUpdatedAt=0;
  const ggDailyTasks=[
   {key:'login',title:'Войти в GIRLS GENERATION',reward:10,icon:'task-door.webp',desc:'Ежедневный вход в приложение'},
   {key:'collection',title:'Открыть коллекцию карточек',reward:10,icon:'task-cards.webp',desc:'Посмотри карты «Лунной гавани»'},
@@ -776,10 +784,8 @@ import {cardMarket} from './card-market.js?v=2';
      ggAuthStatus='authenticated';
      ggUpdateWalletDisplay();
    }
-   if(result.daily){
-     ggDailyState=result.daily;
-     rewardMarker(ggDailyState);
-   }
+   if(result.daily)ggDailyState=result.daily;
+   rewardMarker(result.daily);
  }
  async function transact(action,deck,args={}){
    if(localGame){
@@ -875,13 +881,22 @@ import {cardMarket} from './card-market.js?v=2';
  ggUpdateWalletDisplay();
  ggAuthenticate();
 
- async function ggLoadDailyState(){
-  if(ggAuthStatus!=='authenticated'&&!await ggAuthenticate(true))throw new Error(ggAuthDiagnostic||'Открой Mini App через Telegram.');
-  const result=await ggCallServer({action:'daily_state'});
-  if(result.player){ggPlayer=result.player;ggAuthStatus='authenticated';ggUpdateWalletDisplay()}
-  ggDailyState=result.daily;
-  rewardMarker(ggDailyState);
-  return ggDailyState;
+ const pendingClaims=new Set();
+ const fullDaily=state=>Array.isArray(state?.tasks)&&Array.isArray(state.weekly_claims)&&Number(state.weekday)>0;
+ let dailyRefresh;
+ function refreshDaily(){
+   if(dailyRefresh)return dailyRefresh;
+   dailyRefresh=(async()=>{
+     if(ggAuthStatus!=='authenticated'){
+       if(!await ggAuthenticate(true))throw new Error(ggAuthDiagnostic||'Открой Mini App через Telegram.');
+       if(fullDaily(ggDailyState))return;
+     }
+     const result=await ggCallServer({action:'daily_state'});
+     if(result.daily?.tasks)result.daily.weekly_claims??=[];
+     if(!fullDaily(result.daily))throw new Error('Сервер не вернул задания.');
+     syncWallet(result);
+   })().finally(()=>{dailyRefresh=null});
+   return dailyRefresh;
  }
  function ggDailyClaimedSet(){
   return new Set((ggDailyState?.weekly_claims||[]).map(x=>Number(x.day)));
@@ -890,86 +905,146 @@ import {cardMarket} from './card-market.js?v=2';
   const tasks=dailyTasksForDisplay(ggDailyState);
   const onlyWeekly = !tasks.some(task => task.completed && !task.claimed)
      && !ggDailyClaimedSet().has(Number(ggDailyState.weekday));
-   const activeTab = extra.querySelector('[data-daily-tab].active')?.dataset.dailyTab
-     || (onlyWeekly ? 'weekly' : 'daily');
-  const state=ggDailyState||{};
-  const completed=tasks.filter(x=>x.completed).length;
-  const claimed=tasks.filter(x=>x.claimed).length;
-  const weeklyClaimed=ggDailyClaimedSet();
-  const day=Number(state.weekday)||1;
-  const streak=Number(state.streak)||0;
-  const weekly=weeklyRewards;
+  const activeTab=onlyWeekly?'weekly':'daily';
   extra.innerHTML=`
    <div class="gg-daily">
-    <div class="gg-daily-topline"><span class="companion" aria-hidden="true"></span><span>Серия входов</span><span class="gg-daily-streak">✦ ${streak} ${streak===1?'день':streak>=2&&streak<=4?'дня':'дней'} подряд</span></div>
+    <div class="gg-daily-topline"><span class="companion" aria-hidden="true"></span><span>Серия входов</span><span class="gg-daily-streak"></span></div>
     <div class="gg-daily-tabs"><button class="${activeTab==='daily'?'active':''}" type="button" data-daily-tab="daily">Ежедневные</button><button class="${activeTab==='weekly'?'active':''}" type="button" data-daily-tab="weekly">Еженедельные</button></div>
     <section class="gg-daily-panel" ${activeTab==='daily'?'':'hidden'}>
      <div class="gg-daily-section-head"><div><h3>Ежедневные задания</h3><p>Выполняй небольшие дела и собирай кокосики.</p></div><span class="gg-daily-total">55 <small class="medal coin" aria-label="кокосиков"></small></span></div>
      <div class="gg-daily-task-list">
       ${ggDailyTasks.map(t=>{
-       const st=tasks.find(x=>x.key===t.key)||{};
-       const done=!!st.completed,got=!!st.claimed;
-       const available=done&&!got;
-       const go=!done && (t.key==='collection'?'album':t.key==='gacha'?'draw':'');
-       const status=go?'Перейти':got?'Получено':done?'Забрать':t.key==='login'?'Проверяем вход':'Скоро';
-       return `<article class="gg-daily-task ${got?'is-claimed':''} ${done?'is-done':''}">
+       return `<article class="gg-daily-task">
         <div class="gg-daily-task-art"><img src="assets/${t.icon}" alt=""></div>
-        <div class="gg-daily-task-info"><b>${t.title}</b><small>${st.demo?'Демобаланс · ':''}${got?'Награда уже на балансе':done?'Задание выполнено':t.desc}</small></div>
+        <div class="gg-daily-task-info"><b>${t.title}</b><small></small></div>
         <div class="gg-daily-task-reward">+${t.reward}<span class="medal coin" aria-label="кокосиков"></span></div>
-        <button class="gg-daily-claim" type="button" ${go?'data-goto-hub="'+go+'"':'data-daily-claim="'+t.key+'"'} ${available||go?'':'disabled'}>${status}</button>
+        <button class="gg-daily-claim" type="button"></button>
        </article>`;
       }).join('')}
      </div>
-     <div class="gg-daily-progress"><div><span>Выполнено: <b>${completed}/4</b></span><span>Получено: <b>${claimed}/4</b></span></div><div class="gg-daily-progress-track"><i style="width:${completed/4*100}%"></i></div></div>
+     <div class="gg-daily-progress"><div><span>Выполнено: <b></b></span><span>Получено: <b></b></span></div><div class="gg-daily-progress-track"><i></i></div></div>
     </section>
     <section class="gg-weekly-panel" id="ggWeeklyPanel" ${activeTab==='weekly'?'':'hidden'}>
      <div class="gg-weekly-heading"><div><h3>Недельная награда</h3><p>Нажми на сегодняшний день, чтобы забрать бонус.</p></div><span class="gg-weekly-flower">✧</span></div>
      <div class="gg-weekly-days">
-      ${weekly.map((w,i)=>{
-       const n=i+1,wasClaimed=weeklyClaimed.has(n),isToday=day===n;
-       const canClaim=isToday&&!wasClaimed;
-       return `<button type="button" class="gg-week-day ${isToday?'is-today':''} ${wasClaimed?'is-claimed':''} ${canClaim?'is-claimable':''}"
-          data-weekly-claim ${canClaim?'':'disabled'}
-          aria-label="${canClaim?'Забрать награду за '+w.label:wasClaimed?'Награда за '+w.label+' уже получена':'Награда за '+w.label}">
+      ${weeklyRewards.map((w,i)=>{
+       const n=i+1;
+       return `<button type="button" class="gg-week-day" data-weekly-claim>
         <span class="gg-week-label">${w.label}</span>
         <span class="medal ${n===7?'spark':n===6?'drink':'coin'}"></span>
         <b>${w.amount}</b>
-        <small>${wasClaimed?'✓':canClaim?'Взять':''}</small>
+        <small></small>
        </button>`;
       }).join('')}
      </div>
-     <div class="gg-weekly-foot"><span>Серия входов: <b>${streak}/7</b></span><span>Награда недели: <b>2 билета</b></span></div>
+     <div class="gg-weekly-foot"><span>Серия входов: <b></b></span><span>Награда недели: <b>2 билета</b></span></div>
     </section>
     <p class="gg-daily-note">${localGame?'Новый день начинается в полночь по местному времени.':'Обновление в 00:00 по Москве.'}</p>
     <button class="gg-daily-back" type="button" data-daily-back>Все активности →</button>
    </div>`;
+  updateDaily();
+ }
+ function updateDaily(){
+   const panel=extra.querySelector('.gg-daily');
+   if(!panel)return;
+   const tasks=dailyTasksForDisplay(ggDailyState);
+   const streak=Number(ggDailyState.streak)||0;
+   panel.querySelector('.gg-daily-streak').textContent=`✦ ${streak} ${streak===1?'день':streak>=2&&streak<=4?'дня':'дней'} подряд`;
+   panel.querySelector('.gg-weekly-foot b').textContent=streak+'/7';
+   function pending(button,key,disabled){
+     const busy=pendingClaims.has(key);
+     button.disabled=disabled||busy;
+     button.setAttribute('aria-busy',String(busy));
+   }
+   panel.querySelectorAll('.gg-daily-task').forEach((row,i)=>{
+     const t=ggDailyTasks[i];
+     const {completed,claimed,demo}=tasks.find(x=>x.key===t.key)||{};
+     const go=!completed&&(t.key==='collection'?'album':t.key==='gacha'?'draw':'');
+     row.classList.toggle('is-claimed',!!claimed);
+     row.classList.toggle('is-done',!!completed);
+     row.querySelector('small').textContent=(demo?'Демобаланс · ':'')+(claimed?'Награда уже на балансе':completed?'Задание выполнено':t.desc);
+     const button=row.querySelector('button');
+     button.textContent=go?'Перейти':claimed?'Получено':completed?'Забрать':t.key==='login'?'Проверяем вход':'Скоро';
+     button.removeAttribute(go?'data-daily-claim':'data-goto-hub');
+     if(go)button.dataset.gotoHub=go;
+     else button.dataset.dailyClaim=t.key;
+     pending(button,t.key,!go&&(!completed||claimed));
+   });
+   const completed=tasks.filter(x=>x.completed).length;
+   const [done,got]=panel.querySelectorAll('.gg-daily-progress b');
+   done.textContent=completed+'/'+ggDailyTasks.length;
+   got.textContent=tasks.filter(x=>x.claimed).length+'/'+ggDailyTasks.length;
+   panel.querySelector('.gg-daily-progress-track i').style.width=completed/ggDailyTasks.length*100+'%';
+   const days=ggDailyClaimedSet();
+   panel.querySelectorAll('[data-weekly-claim]').forEach((button,i)=>{
+     const label=weeklyRewards[i].label;
+     const today=i+1===Number(ggDailyState.weekday),claimed=days.has(i+1);
+     const available=today&&!claimed;
+     button.classList.toggle('is-today',today);
+     button.classList.toggle('is-claimed',claimed);
+     button.classList.toggle('is-claimable',available);
+     button.setAttribute('aria-label',available?'Забрать награду за '+label:claimed?'Награда за '+label+' уже получена':'Награда за '+label);
+     button.querySelector('small').textContent=claimed?'✓':available?'Взять':'';
+     pending(button,today?'weekly':'',!available);
+   });
+ }
+ function isToday(state){
+   // Rewards reset at midnight in Moscow (device time in local demos).
+   const weekday=localGame?new Date().getDay():new Date(Date.now()+3*3600000).getUTCDay();
+   return Number(state.weekday)===(weekday||7);
  }
  async function openDailyTasks(){
-  title.textContent='Задания и награды';
-  copy.textContent='';
-  extra.innerHTML='<div class="gg-daily-loading"><span class="gg-daily-spinner"></span><b>Загружаем твои задания…</b></div>';
-  showSheet();
-  try{await ggLoadDailyState();if(extra.querySelector(".gg-daily-loading"))ggRenderDaily()}
-  catch(error){if(!extra.querySelector(".gg-daily-loading"))return;extra.innerHTML=`<div class="gg-daily-error"><b>Не удалось загрузить задания</b><p>${escapeHtml(error.message||String(error))}</p><button class="sheet-action" data-daily-retry>ПОПРОБОВАТЬ СНОВА</button></div>`}
+   title.textContent='Задания и награды';
+   copy.textContent='';
+   const cached=fullDaily(ggDailyState)&&isToday(ggDailyState);
+   if(cached)ggRenderDaily();
+   else extra.innerHTML='<div class="gg-daily-loading"><span class="gg-daily-spinner"></span><b>Загружаем твои задания…</b></div>';
+   const panel=extra.firstElementChild;
+   showSheet();
+   if(cached&&Date.now()-dailyUpdatedAt<15000)return;
+   try{
+     await refreshDaily();
+     if(extra.contains(panel))cached?updateDaily():ggRenderDaily();
+   }catch(error){
+     if(!extra.contains(panel))return;
+     if(cached)return toast('Не удалось обновить задания.');
+     extra.innerHTML=`<div class="gg-daily-error"><b>Не удалось загрузить задания</b><p>${escapeHtml(error.message||String(error))}</p><button class="sheet-action" data-daily-retry>ПОПРОБОВАТЬ СНОВА</button></div>`;
+   }
  }
  async function ggClaimDaily(taskKey,button){
-  if(localGame && ggDailyState.weekday!==(new Date().getDay()||7)){
-   await openDailyTasks();
-   return;
-  }
-  if(button)button.disabled=true;
-  try{
-   const result=await ggCallServer({action:'daily_claim',taskKey});
-   if(result.player){ggPlayer=result.player;ggAuthStatus='authenticated';ggUpdateWalletDisplay()}
-   if(localGame)ggDailyState=result.daily;
-   else await ggLoadDailyState();
-   rewardMarker(ggDailyState);
-   if(extra.contains(button))ggRenderDaily();
-   const amount=Number(result.daily?.amount||result.amount||0);
-   const currency=result.daily?.currency||result.currency;
-   toast(amount?`+${amount} ${currency==='cocktails'?'🍸':currency==='free_spins'?'🎟️':'🥥'}`:'Награда получена');
-   ggPromoRewardSound();
-  }catch(error){toast(error.message||'Не удалось получить награду.');if(button)button.disabled=false}
+   if(button.disabled||pendingClaims.has(taskKey))return;
+   if(localGame&&!isToday(ggDailyState))return openDailyTasks();
+   pendingClaims.add(taskKey);
+   button.disabled=true;
+   button.setAttribute('aria-busy','true');
+   try{
+     const result=await ggCallServer({action:'daily_claim',taskKey});
+     const complete=fullDaily(result.daily)&&(taskKey==='weekly'
+       ?result.daily.weekly_claims.some(day=>Number(day.day)===Number(result.daily.weekday))
+       :result.daily.tasks.some(task=>task.key===taskKey&&task.claimed));
+     // Older servers only return the reward. Mark the confirmed claim and reconcile in the background.
+     const daily=complete?result.daily:{...ggDailyState};
+     if(!complete){
+       if(taskKey==='weekly')daily.weekly_claims=[...(daily.weekly_claims||[]),{day:daily.weekday}];
+       else daily.tasks=daily.tasks.map(t=>t.key===taskKey?{...t,claimed:true}:t);
+     }
+     syncWallet({player:result.player,daily});
+     if(!complete||!result.player){
+       dailyUpdatedAt=0;
+       refreshDaily().then(updateDaily).catch(()=>toast('Награда получена. Сверим баланс при следующем открытии заданий.'));
+     }
+     const amount=Number(result.daily?.amount||result.amount||0);
+     const currency=result.daily?.currency||result.currency;
+     toast(amount?`+${amount} ${currency==='cocktails'?'🍸':currency==='free_spins'?'🎟️':'🥥'}`:'Награда получена');
+     ggPromoRewardSound();
+   }catch(error){
+     dailyUpdatedAt=0;
+     toast(error.message||'Не удалось получить награду.');
+     refreshDaily().then(updateDaily).catch(()=>{});
+   }finally{
+     pendingClaims.delete(taskKey);
+     updateDaily();
+   }
  }
 
  function renderNotifications(){extra.innerHTML='<div class="gg-empty"><span>✧</span><b>Пока тихо</b><small>Здесь появятся новости проекта, новые главы и события.</small></div>'}
@@ -1109,6 +1184,7 @@ import {cardMarket} from './card-market.js?v=2';
     const k=setting.dataset.setting;
     prefs[k]=!prefs[k];
     setting.classList.toggle('on',prefs[k]);
+    setting.setAttribute('aria-pressed',String(prefs[k]));
     if(k==='animations'){manualMotion=true;syncMotion()}
     try {localStorage.setItem('gg-prefs',JSON.stringify({...prefs,motionOverride:manualMotion}))}catch{}
     return;

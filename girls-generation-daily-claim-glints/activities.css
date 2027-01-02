@@ -145,7 +145,7 @@
 .stack:before{content:"";position:absolute;inset:18% -45%;border:1px solid #ffdaca;transform:rotate(-36deg);border-radius:100%;box-shadow:0 0 13px #ff93b9,inset 0 0 12px #ff94ac}
 .stack:after{content:"✦";position:absolute;top:-16%;left:40%;font:8cqw Georgia;text-shadow:0 0 8px #fff,23cqw 18cqw 3px #ffd6da,-21cqw 49cqw 4px #ffdede}
 @keyframes hoverDeck{50%{translate:0 -2cqw}}
-.nyx{position:absolute;width:43cqw;aspect-ratio:284/230;bottom:2%;right:-2%;background:url(assets/nyx-motion.png?v=2) 0 0/600% 600%;animation:nyxLoop 1.8s steps(1,end) infinite,nyxFloat 3.6s ease-in-out infinite;filter:drop-shadow(0 1px 5px #fb99c6aa)}
+.nyx{position:absolute;width:43cqw;aspect-ratio:284/230;bottom:2%;right:-2%;background:url(assets/nyx-motion.png?v=2) 0 0/600% 600%;animation:nyxLoop 1.5s steps(1,end) infinite,nyxFloat 3.6s ease-in-out infinite;filter:drop-shadow(0 1px 5px #fb99c6aa)}
 @keyframes nyxFloat{50%{transform:translateY(-1.1cqw) rotate(-1deg)}}
 @keyframes nyxLoop{
  0.00000%{background-position:0% 0%}

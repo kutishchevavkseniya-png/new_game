@@ -266,6 +266,7 @@ function createActivities({title, copy, extra, open, close, transact, notify, re
     visible.sort((a,b)=>sort==='stars'?stars(b).length-stars(a).length:rank(b)-rank(a));
     const count=ids.filter(i=>copies(i)).length;
     return `<div class="album-area">
+      <button class="news-link" data-hub="friends">Коллекции друзей →</button>
       <div class="album-line"><span>Собрано · ${count} / ${deck.length}</span>
       <select aria-label="Сортировка" data-sort>
       <option value="recent">По получению</option><option value="stars" ${sort==='stars'?'selected':''}>По редкости</option></select></div>
@@ -517,7 +518,7 @@ function createActivities({title, copy, extra, open, close, transact, notify, re
   }
   function topLine(){
     const tab=current.tab,game=!['home','events'].includes(tab);
-    const prev=['friends','trade'].includes(tab)&&peer>=0?tab:tab==='friends'?(friendView==='list'?'profile':'friends'):trail.at(-1)?.tab||'home';
+    const prev=['friends','trade'].includes(tab)&&peer>=0?tab:tab==='friends'&&friendView!=='list'?'friends':trail.at(-1)?.tab||'home';
     const back=tab==='home'?'<span>Girls Generation ✦</span>':`<button data-back>← ${prev==='draw'?'Gacha':tabs[prev]}</button>`;
     return back+(game?ticket(state.tickets):'')+money('coin',Number(state.player.coconuts))+(game?'':money('drink',Number(state.player.cocktails)));
   }
@@ -542,12 +543,9 @@ function createActivities({title, copy, extra, open, close, transact, notify, re
   function back(){
     if(busy)return;
     if(['trade','friends'].includes(current?.tab)&&peer>=0){peer=-1;return render()}
-    if(current?.tab==='friends'){
-      if(friendView!=='list'){friendView='list';return render()}
-      current=null;trail=[];
-      return profile();
-    }
+    if(current?.tab==='friends'&&friendView!=='list'){friendView='list';return render()}
     const previous=trail.pop();
+    if(previous?.tab==='profile'){current=null;return profile()}
     if(!previous)return close();
     current=previous;
     if(current.tab==='trade')peer=current.peer??-1;
@@ -610,14 +608,14 @@ function createActivities({title, copy, extra, open, close, transact, notify, re
       if(id!==request)return;
       state=data.hub;
       if(tab==='home'||!hub){
-        trail=tab==='home'?[]:[{tab:'home'}];
+        trail=tab==='home'?[]:[{tab:extra.querySelector('.reader-profile')?'profile':'home'}];
       }else if(tab==='draw'&&!spin&&current?.tab==='shop'&&trail.at(-1)?.tab==='draw'){
         trail.pop();
       }else if(current && (tab!==current.tab || (spin&&!current.result))){
         current.peer=peer;
         trail.push(current);
       }
-      if(tab==='friends'&&!hub){peer=-1;section='friends';friendView='list'}
+      if(tab==='friends'&&(!hub||current?.tab!=='friends')){peer=-1;section='friends';friendView='list'}
       if(tab==='trade'&&current?.tab!=='trade'){peer=-1;section='friends'}
       if(tab==='album'){sort='recent';filter='all'}
       current={tab,result:data.draw?.length?data.draw:null,opened:new Set()};

@@ -1,0 +1,59 @@
+<svg xmlns="http://www.w3.org/2000/svg" fill="none">
+  <defs>
+    <linearGradient id="glass" x2=".28" y2="1">
+      <stop stop-color="#fff5da"/><stop offset=".33" stop-color="#f6b9cb"/>
+      <stop offset=".7" stop-color="#a35172"/><stop offset="1" stop-color="#ffe4cf"/>
+    </linearGradient>
+    <linearGradient id="silver" x2=".4" y2="1">
+      <stop stop-color="#fefafa"/><stop offset=".6" stop-color="#ae94d5"/><stop offset="1" stop-color="#f7dae4"/>
+    </linearGradient>
+    <path id="glint" fill="#fff6e6" stroke="none" d="M0-6Q.6-.6 4 0Q.6.6 0 6Q-.6.6-4 0Q-.6-.6 0-6"/>
+    <path id="leaf" d="M0 0Q-10-6-4-15Q2-9 0 0Q2-10 8-11Q8-3 0 0" fill="url(#glass)" stroke="none"/>
+  </defs>
+  <symbol id="trophy" viewBox="0 0 64 48">
+    <g stroke="#ffe0cc" stroke-width="1.8">
+      <path d="M20 11H10Q10 25 24 25M44 11H54Q54 25 40 25" fill="none"/>
+      <path d="M19 6H45Q44 26 34 29L35 36L42 39V41H22V39L29 36L30 29Q20 26 19 6Z" fill="url(#glass)"/>
+      <path d="M23 10Q23 19 27 23M21 9H43"/>
+    </g>
+    <use href="#glint" x="35" y="16"/>
+    <g id="laurel"><use href="#leaf" transform="translate(11 34) rotate(-21) scale(.8)"/><use href="#leaf" transform="translate(20 41) rotate(-55) scale(.8)"/></g>
+    <use href="#laurel" transform="translate(64) scale(-1 1)"/>
+  </symbol>
+  <symbol id="heart" viewBox="0 0 64 48">
+    <g stroke="#ffdfef" stroke-width="1.1">
+      <path fill="url(#glass)" d="M32 43L11 23 10 14 17 6 26 6 32 12 38 6 47 6 54 14 53 23Z"/>
+      <path fill="#fff0f441" d="M10 14L21 18 26 6 32 12 38 6 43 18 54 14 41 24 32 43 23 24Z"/>
+      <path fill="#8a365b70" d="M21 18L32 12 43 18 41 24 23 24Z"/>
+      <path d="M11 23L23 24 32 12 41 24 53 23" fill="none"/>
+    </g>
+    <use href="#glint" x="20" y="16"/><use href="#glint" x="55" y="29"/>
+  </symbol>
+  <symbol id="scene" viewBox="0 0 64 48">
+    <g stroke="url(#silver)" stroke-width="3">
+      <path fill="#715175" d="M8 16L44 4 53 32 17 44Z"/>
+      <path fill="#443659" d="M15 13L54 9 57 37 18 41Z"/>
+    </g>
+    <path fill="url(#silver)" d="M20 35L29 23 38 30 43 24 54 33Z"/>
+    <circle cx="44" cy="18" r="3" fill="#fff0f4"/>
+    <use href="#glint" x="16" y="15"/><use href="#glint" x="55" y="34"/>
+  </symbol>
+  <symbol id="cards" viewBox="0 0 64 48">
+    <g stroke="#ffddc3" stroke-width="1.7">
+      <rect x="14" y="9" width="25" height="32" rx="3" transform="rotate(-17 26 25)" fill="url(#glass)"/>
+      <g transform="rotate(10 37 24)">
+        <rect x="24" y="6" width="26" height="35" rx="3" fill="#57293e"/>
+        <rect x="27" y="9" width="20" height="29" rx="2" fill="none" stroke-width=".8"/>
+        <path d="M37 14L43 23 37 33 31 23Z" fill="url(#glass)"/>
+      </g>
+    </g>
+    <use href="#glint" x="49" y="13"/>
+  </symbol>
+  <symbol id="friends" viewBox="0 0 64 48">
+    <g stroke="#ffdccb" stroke-width="2">
+      <path fill="none" d="M17 16C17 5 2 11 11 23L12 26Q3 30 3 35H13M47 16C47 5 62 11 53 23L52 26Q61 30 61 35H51"/>
+      <path fill="url(#glass)" d="M15 39Q14 32 25 27L26 23C14 0 50 0 38 23L39 27Q50 32 49 39Z"/>
+    </g>
+    <use href="#glint" x="46" y="35"/>
+  </symbol>
+</svg>

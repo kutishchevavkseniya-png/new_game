@@ -30,3 +30,13 @@ node tests/profile.mjs
 npm install --no-save --no-package-lock @electric-sql/pglite@0.6.4
 node tests/reader-db.mjs
 ```
+
+Для проверки профиля, навигации и наград в браузере нужен Playwright. Тест использует локальные файлы и подменяет ответы Telegram и Supabase.
+
+```sh
+npm install --no-save --no-package-lock playwright
+npx playwright install chromium
+node tests/profile-ui.cjs
+```
+
+Если Chrome уже установлен, можно указать путь к нему в переменной `CHROME_BIN` и пропустить установку Chromium.
